@@ -1,11 +1,13 @@
-from functools import lru_cache
+﻿from functools import lru_cache
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from .engine import Engine, Scenario, status
 
-app = FastAPI(title="Golden Hour Map", version="0.3.0")
+app = FastAPI(title="Golden Hour Map", version="0.4.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -52,3 +54,9 @@ def recommend(query: Scenario):
         return engine().recommend(query)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+# Run the built dashboard and its API on one local port.
+dist = Path(__file__).resolve().parents[2] / "frontend/dist"
+if (dist / "index.html").is_file():
+    app.mount("/", StaticFiles(directory=dist, html=True), name="dashboard")
+

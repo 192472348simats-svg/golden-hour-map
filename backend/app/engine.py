@@ -1,4 +1,4 @@
-import json
+﻿import json
 from pathlib import Path
 from typing import Literal
 
@@ -153,11 +153,20 @@ class Engine:
         factor = 1 - s.cut / 100
         a = minimum(amb, aidx) / factor
         h = minimum(hosp, hidx) / factor
-        return a, h, s.call + s.scene + a + h, amb, hosp, hidx
+        return a, h, s.call + s.scene + a + h, amb, hosp, hidx, aidx
 
     def coverage(self, q):
         s = q.settings
-        a, h, t, *_ = self.evaluate(q)
+        a, h, t, amb, hosp, hidx, aidx = self.evaluate(q)
+
+        def closest(matrix, indices, sites):
+            if not indices:
+                return [None] * len(self.points)
+            ids = np.array([sites[i]["id"] for i in indices], dtype=object)
+            return ids[matrix[indices].argmin(axis=0)]
+
+        origins = closest(amb, aidx, self.bases)
+        destinations = closest(hosp, hidx, self.hospitals)
         labels = categories(t, s.limit)
         features = []
         for i, point in enumerate(self.points):
@@ -169,6 +178,9 @@ class Engine:
                     "geometry": {"type": "LineString", "coordinates": props["path"]},
                     "properties": {
                         "km": props["km"],
+                        "midpoint": point["geometry"]["coordinates"],
+                        "base_id": origins[i] if np.isfinite(a[i]) else None,
+                        "hospital_id": destinations[i] if np.isfinite(h[i]) else None,
                         "ref": props["ref"],
                         "highway": props["highway"],
                         "osmid": props["osmid"],
@@ -193,7 +205,7 @@ class Engine:
 
     def recommend(self, q):
         s = q.settings
-        a, h, t, amb, hosp, hidx = self.evaluate(q)
+        a, h, t, amb, hosp, hidx, _ = self.evaluate(q)
 
         def rank(sites, rows, base):
             options = []
@@ -225,3 +237,4 @@ class Engine:
             "upgrades": rank(self.hospitals, hosp, False),
             "note": "Compare coverage only. Costs differ. Minutes saved sum over previously routable samples.",
         }
+

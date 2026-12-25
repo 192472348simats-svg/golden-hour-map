@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState, useRef, type ReactNode } from "react";
+﻿import { useEffect, useState, useRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
   MapPin,
@@ -15,19 +15,18 @@ import {
   Route,
   TriangleAlert,
   MousePointer2,
-  FlaskConical,
   ArrowRight,
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis } from "recharts";
 import { MapView } from "./MapView";
 import {
-  defaults,
+  bootstrap,
+  useScenario,
+  minutes,
   colors,
   labels,
-  coverage,
-  rank,
   fmt,
-  type Fixture,
+  type Dataset,
   type Settings,
   type Site,
   type Result,
@@ -82,7 +81,7 @@ function Drawer({
     >
       <section>
         <div className="flex items-center justify-between gap-2">
-          <small>SAMPLE DATA</small>
+          <small>PLANNING ESTIMATE</small>
           <button className="icon" aria-label="Close" onClick={close}>
             <X />
           </button>
@@ -100,87 +99,154 @@ const partNames = [
   "Drive to hospital",
 ];
 const partColors = ["#96a8c2", "#60a5fa", "#ffba49", "#2dd4bf"];
-function Breakdown({ r }: { r: Result["rows"][number] }) {
+function Breakdown({
+  r,
+  inspect,
+}: {
+  r: Result["rows"][number];
+  inspect: (site: Site) => void;
+}) {
   const data = Object.fromEntries(r.parts.map((v, i) => [i, v]));
   return (
     <>
       <p>
-        {fmt(r.km)} km stretch · {r.mid[1].toFixed(4)}° N, {r.mid[0].toFixed(4)}
-        ° E
+        {Math.round(r.km * 1000)} m stretch · {r.mid[1].toFixed(4)}° N,{" "}
+        {r.mid[0].toFixed(4)}° E
       </p>
       <h2 style={{ color: colors[r.cls] }}>
-        {fmt(r.total)} min · {labels[r.cls]}
+        {r.total === null
+          ? "No route"
+          : minutes(r.total) + " · " + labels[r.cls]}
       </h2>
-      <BarChart
-        width={284}
-        height={26}
-        layout="vertical"
-        data={[data]}
-        margin={{ left: 0, right: 0, top: 0, bottom: 0 }}
-      >
-        <XAxis type="number" hide domain={[0, r.total]} />
-        <YAxis type="category" hide />
-        {r.parts.map((_, i) => (
-          <Bar
-            key={i}
-            dataKey={String(i)}
-            stackId="time"
-            fill={partColors[i]}
-            isAnimationActive={false}
-          />
-        ))}
-      </BarChart>
+      {r.total !== null && (
+        <BarChart
+          width={284}
+          height={26}
+          layout="vertical"
+          data={[data]}
+          margin={{ left: 0, right: 0, top: 0, bottom: 0 }}
+        >
+          <XAxis type="number" hide domain={[0, r.total]} />
+          <YAxis type="category" hide />
+          {r.parts.map((_, i) => (
+            <Bar
+              key={i}
+              dataKey={String(i)}
+              stackId="time"
+              fill={partColors[i]}
+              isAnimationActive={false}
+            />
+          ))}
+        </BarChart>
+      )}
       {partNames.map((n, i) => (
         <div className="entry" key={n}>
           <i style={{ background: partColors[i] }} />
           {n}
-          <b>{fmt(r.parts[i])} min</b>
+          <b>{minutes(r.parts[i])}</b>
         </div>
       ))}
+      <h3>Modelled journey</h3>
+      {[r.base, r.hospital].map(
+        (site, i) =>
+          site && <SiteRow site={site} key={site.id} inspect={inspect} />,
+      )}
       <p>
-        Illustrative travel times based on distance from the stretch midpoint.
-        No live routing.
+        Times use the fastest mapped roads from an assumed base to the midpoint,
+        then to an eligible hospital. No live dispatch.{" "}
+        <a
+          target="_blank"
+          href={"https://www.openstreetmap.org/way/" + r.osmid}
+        >
+          View road ↗
+        </a>
       </p>
     </>
   );
 }
+function SiteRow({
+  site,
+  inspect,
+}: {
+  site: Site;
+  inspect: (site: Site) => void;
+}) {
+  return (
+    <button className="siteRow" onClick={() => inspect(site)}>
+      <span>
+        {site.name}
+        <small>
+          {site.base_status
+            ? site.candidate
+              ? "Candidate base"
+              : "Assumed base"
+            : site.status?.replace("_", " ")}{" "}
+          {site.flagged && " · ⚠ " + Math.round(site.snap_m) + " m offset"}
+        </small>
+      </span>
+      <ChevronRight size={17} />
+    </button>
+  );
+}
 function SiteInfo({ site }: { site: Site }) {
+  const fields = [
+    ["24×7 emergency", site.emergency_24x7, site.emergency_source],
+    ["CT scanner", site.ct_scan, site.ct_source],
+    ["Neurosurgeon", site.neurosurgeon, site.neuro_source],
+  ];
   return (
     <>
       <p>
-        {site.point[1].toFixed(5)}° N, {site.point[0].toFixed(5)}° E
+        {site.lat.toFixed(5)}° N, {site.lon.toFixed(5)}° E
       </p>
-      {site.source ? (
+      <p className={site.flagged ? "warning" : ""}>
+        {site.flagged ? "⚠ Verify location · " : ""}
+        {Math.round(site.snap_m)} m to the nearest road node. The model excludes
+        access time.
+      </p>
+      {site.base_status ? (
         <p>
-          Assumed ambulance base at a CHC.{" "}
-          <a href={site.source}>NIC location data</a>
+          {site.candidate
+            ? "Candidate location for one additional ambulance."
+            : "Assumed ambulance base at a CHC."}{" "}
+          <a href={site.source} target="_blank">
+            Location source ↗
+          </a>
         </p>
       ) : (
-        ["24×7 emergency", "CT scanner", "Neurosurgeon"].map((name, i) => (
-          <div className="entry" key={name}>
-            {name}
+        fields.map(([label, value, link]) => (
+          <div className="entry" key={label}>
+            {label}
             <b>
-              {site.links[i] ? (
-                <a target="_blank" href={site.links[i]}>
-                  Yes · Source ↗
-                </a>
-              ) : (
+              {value === "unknown" || !link ? (
                 "Unknown"
+              ) : (
+                <a target="_blank" href={link}>
+                  {value === "yes" ? "Yes" : "No"} · Source ↗
+                </a>
               )}
             </b>
           </div>
         ))
       )}
       <p>
-        Desk review · {site.date}. Availability at a specific hour is unknown.
-        Scenario switches do not change these records.
+        Record date · {site.source_date}. {site.notes} Scenario changes do not
+        alter source records.
       </p>
     </>
   );
 }
 const definition =
   "Our working definition for head injury care requires 24×7 emergency services, a CT scanner and a neurosurgeon. This is a planning assumption, not a clinical standard.";
-function Assumptions({ s, set }: { s: Settings; set: (v: Settings) => void }) {
+function Assumptions({
+  s,
+  set,
+  data,
+}: {
+  s: Settings;
+  set: (v: Settings) => void;
+  data: Dataset;
+}) {
   const slider = (
     key: Exclude<keyof Settings, "include">,
     label: string,
@@ -210,7 +276,7 @@ function Assumptions({ s, set }: { s: Settings; set: (v: Settings) => void }) {
     <>
       <div className="flex items-center justify-between">
         <h3>Time settings</h3>
-        <button className="reset" onClick={() => set({ ...defaults })}>
+        <button className="reset" onClick={() => set({ ...data.defaults })}>
           <RotateCcw size={13} /> Reset
         </button>
       </div>
@@ -223,43 +289,44 @@ function Assumptions({ s, set }: { s: Settings; set: (v: Settings) => void }) {
         (k) => slider(k, k[0].toUpperCase() + k.slice(1), 5, 100, "km/h"),
       )}
       <p>
-        Sample model using straight-line distances. Each drive uses other roads
-        for the first km, tertiary for the next 2 km, secondary for the next 3
-        km, then trunk for NH labels or primary elsewhere. The weather cut
-        affects both drives equally.
+        Each drive follows the fastest directed route using the assumed speeds
+        above. The weather cut reduces speeds on both drives equally. Call and
+        scene times stay fixed.
       </p>
       <p>
-        Tight starts at 75% of the limit, capped at 45 minutes. Seven CHCs serve
-        as assumed bases. No live traffic or ambulance availability.
+        Tight starts at 75% of the limit, capped at 45 minutes.{" "}
+        {data.meta.assumed_bases} CHCs are assumed bases. Travel starts and ends
+        at the nearest mapped road nodes, without access time. No live traffic
+        or ambulance availability.
       </p>
     </>
   );
 }
-function App({ data }: { data: Fixture }) {
+function App({ data }: { data: Dataset }) {
   const [mode, setMode] = useState(0),
-    [s, set] = useState(defaults),
+    [s, set] = useState(data.defaults),
     [dialog, show] = useState(""),
     [site, pick] = useState<Site>(),
     [road, select] = useState(-1);
   const [after, toggle] = useState(false),
     [kind, choose] = useState(0),
     [indices, setIndices] = useState([0, 0]);
-  const before = useMemo(() => coverage(data.roads, s, mode), [s, mode, data]);
-  const ranked = useMemo(
-    () =>
-      mode === 2
-        ? [
-            rank(data.roads, s, before, "base"),
-            rank(data.roads, s, before, "upgrade"),
-          ]
-        : [],
-    [before, mode, data, s],
+  const [open, expand] = useState(false);
+  const [group, setGroup] = useState<Site[]>([]);
+  const inspect = (v: Site) => {
+    pick(v);
+    select(-1);
+    show(v.name);
+  };
+  const { ranked, result, action, choice, error, pending, retry } = useScenario(
+    data,
+    mode,
+    s,
+    kind,
+    indices,
+    after,
   );
-  const action = mode === 2 && after ? ranked[kind][indices[kind]] : undefined;
-  const result = useMemo(
-    () => (action ? coverage(data.roads, s, mode, action) : before),
-    [action, before, s, mode, data],
-  );
+  if (!result) return <LoadState error={error} retry={retry} />;
   const { sums } = result,
     total = sums.reduce((a, b) => a + b, 0),
     tight = Math.min(45, s.limit * 0.75);
@@ -268,10 +335,9 @@ function App({ data }: { data: Fixture }) {
     select(-1);
   };
   const settings = () => show("Assumptions");
-  const [open, expand] = useState(false);
   const steps = ["Any hospital", "Can treat head injury", "Fix the gap"];
   return (
-    <main className={"mode" + mode}>
+    <main className={"mode" + mode} aria-busy={pending}>
       <header>
         <div className="brand">
           <Sunrise strokeWidth={2.2} />
@@ -283,10 +349,17 @@ function App({ data }: { data: Fixture }) {
           <MapPin size={16} /> Sundargarh, Odisha
         </div>
         <div className="ml-auto flex items-center gap-3">
-          <small>
-            <FlaskConical size={13} />
-            SAMPLE DATA
-          </small>
+          <button
+            onClick={() => {
+              setGroup([...data.sites.values()].filter((v) => v.flagged));
+              show("Location warnings");
+            }}
+          >
+            <small>
+              <TriangleAlert size={14} />
+              {data.meta.flagged_ids.length} WARNINGS
+            </small>
+          </button>
           <button
             className="icon"
             aria-label="About the map"
@@ -296,7 +369,24 @@ function App({ data }: { data: Fixture }) {
           </button>
         </div>
       </header>
+      {(error || pending) && (
+        <div className="sync" role="status">
+          {error ? (
+            <>
+              <TriangleAlert />
+              Could not load this scenario.{" "}
+              <button onClick={retry}>Retry</button>
+            </>
+          ) : (
+            <>Updating road coverage…</>
+          )}
+        </div>
+      )}
       <MapView
+        openGroup={(sites) => {
+          setGroup(sites);
+          show("Nearby facilities");
+        }}
         compare={mode === 2}
         data={data}
         result={result}
@@ -305,10 +395,7 @@ function App({ data }: { data: Fixture }) {
           show(result.rows[i].name + " · Travel time");
         }}
         selected={road}
-        openSite={(v) => {
-          pick(v);
-          show(v.name);
-        }}
+        openSite={inspect}
         action={action}
       />
       <nav aria-label="Planning steps" className="glass">
@@ -355,7 +442,7 @@ function App({ data }: { data: Fixture }) {
           ))}
         </div>
         <div className="total">
-          <span>{fmt(total)} km sampled</span>
+          <span>{fmt(total)} km mapped</span>
           <span>{fmt((sums[2] / total) * 100)}% beyond</span>
         </div>
         <div className="details">
@@ -412,6 +499,8 @@ function App({ data }: { data: Fixture }) {
             aria-checked={s.include}
             onClick={() => {
               set({ ...s, include: !s.include });
+              setIndices([0, 0]);
+              choose(0);
               toggle(false);
             }}
           >
@@ -424,6 +513,17 @@ function App({ data }: { data: Fixture }) {
                 ? "Best case assumes all unknown services exist."
                 : "Unknown services do not qualify."}
           </p>
+          <button
+            className="directory"
+            onClick={() => {
+              setGroup([...data.hospitals, ...data.bases]);
+              show("Facility directory");
+            }}
+          >
+            {data.hospitals.length} hospitals ·{" "}
+            {data.meta.hospital_counts.capable} capable ·{" "}
+            {data.meta.assumed_bases} assumed bases <ChevronRight size={13} />
+          </button>
           {mode !== 0 && <p className="definition">{definition}</p>}
         </div>
         <button
@@ -486,6 +586,7 @@ function App({ data }: { data: Fixture }) {
               {["Before", "After"].map((t, i) => (
                 <button
                   key={t}
+                  disabled={i === 1 && !choice}
                   aria-pressed={after === !!i}
                   onClick={() => toggle(!!i)}
                 >
@@ -495,8 +596,19 @@ function App({ data }: { data: Fixture }) {
             </div>
           </div>
           <div className="cards">
+            {!ranked.length && <p>Loading ranked options…</p>}
             {ranked.map((options, i) => {
               const item = options[indices[i]];
+              if (!item)
+                return (
+                  <article key={i}>
+                    <p>
+                      {i
+                        ? "No eligible upgrades remain."
+                        : "No additional bases available."}
+                    </p>
+                  </article>
+                );
               return (
                 <article key={i} className={kind === i ? "picked" : ""}>
                   <button
@@ -522,27 +634,52 @@ function App({ data }: { data: Fixture }) {
                     }}
                   >
                     {options.map((o, j) => (
-                      <option key={o.site.name} value={j}>
+                      <option key={o.site.id} value={j}>
                         {j + 1}. {o.site.name}
+                        {o.site.flagged ? " ⚠" : ""}
                       </option>
                     ))}
                   </select>
+                  <button
+                    className={"offset " + (item.site.flagged ? "warn" : "")}
+                    onClick={() => inspect(item.site)}
+                  >
+                    {item.site.flagged ? "⚠ Check pin · " : "Site details · "}
+                    {Math.round(item.site.snap_m)} m offset ↗
+                  </button>
                 </article>
               );
             })}
           </div>
-          {s.include && (
-            <p>
-              All hospitals qualify in the best case. Upgrades cannot add
-              coverage.
-            </p>
-          )}
         </section>
       )}
       {dialog && (
         <Drawer title={dialog} close={close}>
-          {dialog === "Assumptions" ? (
+          {[
+            "Nearby facilities",
+            "Location warnings",
+            "Facility directory",
+          ].includes(dialog) ? (
+            <>
+              {dialog === "Location warnings" ? (
+                <p>
+                  These sites are more than 500 m from a mapped road node. They
+                  remain in the analysis with no access time. Check the pins
+                  before using the estimates.
+                </p>
+              ) : (
+                <p>
+                  Choose a site to inspect its source and location. Amber
+                  warnings indicate an offset over 500 m.
+                </p>
+              )}
+              {group.map((v) => (
+                <SiteRow site={v} inspect={inspect} key={v.id} />
+              ))}
+            </>
+          ) : dialog === "Assumptions" ? (
             <Assumptions
+              data={data}
               s={s}
               set={(v) => {
                 set(v);
@@ -553,15 +690,20 @@ function App({ data }: { data: Fixture }) {
           ) : dialog === "About the map" ? (
             <>
               <p>
-                Explore highway access in Sundargarh, Odisha. This preview uses
-                a subset of mapped hospitals and highways, seven assumed CHC
-                bases and straight-line travel estimates. No live traffic,
-                dispatch, clinical advice or routing.
+                Sundargarh district, Odisha ·{" "}
+                {data.meta.points.toLocaleString()} highway points. Road
+                snapshot {Object.values(data.meta.osm_dates)[0].slice(0, 10)}.
+                The network includes a 50 km buffer. Mapped kilometres include
+                separate carriageways. Numbered markers group sites. A teal plus
+                indicates at least one capable hospital. Click to inspect nearby
+                sites.
               </p>
               <p>
-                {definition} Unverified hospitals are excluded from the baseline
-                for head injury care. No confirmed negative service records are
-                present in this sample.
+                {definition} Of {data.hospitals.length} hospitals,{" "}
+                {data.meta.unverified} have missing evidence. The best case
+                assumes unknown services exist. All {data.meta.assumed_bases}{" "}
+                baseline ambulance locations are assumed. This tool provides no
+                clinical advice or live routing.
               </p>
               <p>
                 Rain and night are a speed reduction only. Rural roads may be
@@ -570,7 +712,7 @@ function App({ data }: { data: Fixture }) {
                 cannot predict patient outcomes.
               </p>
               <p>
-                Step 3 compares each option independently, ranked by newly
+                Fix the gap compares each option independently, ranked by newly
                 covered kilometres then total minutes saved across samples.
                 Intervention costs differ.
               </p>
@@ -585,7 +727,7 @@ function App({ data }: { data: Fixture }) {
               </p>
             </>
           ) : road >= 0 ? (
-            <Breakdown r={result.rows[road]} />
+            <Breakdown r={result.rows[road]} inspect={inspect} />
           ) : (
             site && <SiteInfo site={site} />
           )}
@@ -594,34 +736,35 @@ function App({ data }: { data: Fixture }) {
     </main>
   );
 }
-function Load() {
-  const [data, save] = useState<Fixture>(),
-    [error, fail] = useState(false);
-  useEffect(() => {
-    fetch("/sample.json")
-      .then((r) => r.json())
-      .then((v) => {
-        if (!v.roads?.length || !v.base?.features?.length) throw Error();
-        save(v);
-      })
-      .catch(() => fail(true));
-  }, []);
-  if (data) return <App data={data} />;
+
+function LoadState({ error, retry }: { error: boolean; retry: () => void }) {
   return (
-    <div className="loading">
+    <div className="loading" role="status">
       {error ? (
         <>
           <TriangleAlert />
-          Map data unavailable
-          <button onClick={() => location.reload()}>Try again</button>
+          Planning data unavailable. <button onClick={retry}>Try again</button>
         </>
       ) : (
         <>
           <Sunrise className="animate-pulse" />
-          Loading sample map…
+          Loading highway coverage…
         </>
       )}
     </div>
   );
+}
+function Load() {
+  const [data, save] = useState<Dataset>(),
+    [error, fail] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    bootstrap(controller.signal)
+      .then(save)
+      .catch(() => fail(true));
+    return () => controller.abort();
+  }, []);
+  if (data) return <App data={data} />;
+  return <LoadState error={error} retry={() => location.reload()} />;
 }
 createRoot(document.getElementById("root")!).render(<Load />);

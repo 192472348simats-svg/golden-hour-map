@@ -1,4 +1,4 @@
-﻿Golden Hour Map | Sample only
+﻿Golden Hour Map | Planning estimates
 
 Map data © OpenStreetMap contributors, ODbL 1.0
 https://www.openstreetmap.org/copyright
@@ -6,7 +6,9 @@ https://opendatacommons.org/licenses/odbl/1-0/
 OpenFreeMap https://openfreemap.org/ via OpenMapTiles https://openmaptiles.org/
 Extracted and simplified local vector features from z10 tiles 748–756, 445–450
 https://tiles.openfreemap.org/planet/20261220_080001_pt/{z}/{x}/{y}.pbf
-Modified road and backdrop features are available in /sample.json.
+Backdrop features are available in /basemap.json.
+Routing network © OpenStreetMap contributors via https://download.geofabrik.de/asia/india.html
+Processed network available under ODbL in data/processed. See STEP_3.md for methodology.
 Preliminary district outline from https://github.com/geohacker/india
 Verify boundary reuse terms before public distribution.
 NIC HealthGIS, India Open Government License https://www.data.gov.in/Godl
@@ -18,6 +20,8 @@ Source records in data/verified and research notes in data/STEP_1.md.
 
 Interface: React, React DOM, Vite, TypeScript, Tailwind CSS, MapLibre GL JS, Lucide React, Recharts
 Fonts: Space Grotesk and Inter via Fontsource, SIL Open Font License
-Fixture preparation: Node.js, @mapbox/vector-tile, pbf, Python, Shapely, pyproj
-Testing: Playwright
+Basemap preparation: Node.js, @mapbox/vector-tile, pbf, Python, Shapely, pyproj
+Routing and API: pyosmium, OSMnx, NetworkX, NumPy, SciPy, FastAPI, Uvicorn and Pydantic
+Testing: Playwright, pytest, HTTPX
+
 

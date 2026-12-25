@@ -1,15 +1,13 @@
 ﻿import { useEffect, useRef, useState, useMemo } from "react";
 import maplibregl from "maplibre-gl";
-import { Plus, Minus, Scan, Layers, Ambulance } from "lucide-react";
+import { Plus, Minus, Scan, Layers, Ambulance, X } from "lucide-react";
 import {
   colors,
-  confirmed,
-  active,
-  hospitals,
-  fmt,
+  minutes,
+  position,
   type Result,
   type Site,
-  type Fixture,
+  type Dataset,
   type Point,
   type Action,
 } from "./model";
@@ -71,13 +69,15 @@ export function MapView({
   select,
   selected,
   openSite,
+  openGroup,
   action,
   compare,
 }: {
-  data: Fixture;
+  data: Dataset;
   result: Result;
   select: (i: number) => void;
   selected: number;
+  openGroup: (sites: Site[]) => void;
   openSite: (s: Site) => void;
   action?: Action;
   compare: boolean;
@@ -90,7 +90,39 @@ export function MapView({
     [bases, setBases] = useState(false),
     [fallback, setFallback] = useState(false);
   const reset = useRef(() => {});
-  const paths = useMemo(() => data.roads.map((r) => path(r.path)), [data]);
+  const paths = useMemo(() => result.rows.map((r) => path(r.path)), [result]);
+  // Continue the dashes across adjacent sub-500 m segments on each OSM way.
+  const lines = useMemo(() => {
+    const stretches: {
+      id: number;
+      cls: number;
+      points: Point[];
+      active: boolean;
+    }[] = [];
+    result.rows.forEach((r, i) => {
+      const last = stretches.at(-1);
+      const end = last?.points.at(-1);
+      if (
+        last &&
+        last.id === r.osmid &&
+        last.cls === r.cls &&
+        !last.active &&
+        selected !== i &&
+        end &&
+        end[0] === r.path[0][0] &&
+        end[1] === r.path[0][1]
+      )
+        last.points.push(...r.path.slice(1));
+      else
+        stretches.push({
+          id: r.osmid,
+          cls: r.cls,
+          points: [...r.path],
+          active: i === selected,
+        });
+    });
+    return stretches.map((s) => ({ ...s, d: path(s.points) }));
+  }, [result, selected]);
   const district = data.base.features.at(-1)!.geometry as GeoJSON.Polygon;
   const boundary = useMemo(
     () => path(district.coordinates[0] as Point[]),
@@ -167,7 +199,7 @@ export function MapView({
       if (!w || !h) return;
       const narrow = matchMedia("(max-width:900px)").matches;
       const top = narrow ? 45 : 88,
-        bottom = narrow ? 55 : compare ? 212 : 90;
+        bottom = narrow ? 55 : compare ? 246 : 90;
       const scale = Math.min(
         w / (narrow ? 1080 : 1120),
         Math.max(160, h - top - bottom) / 550,
@@ -203,11 +235,29 @@ export function MapView({
     return { left: view.x + a * view.scale, top: view.y + b * view.scale };
   };
   const visibleSites: Site[] = [
-    ...(pins ? hospitals : []),
-    ...(bases ? active : []),
+    ...(pins ? data.hospitals : []),
+    ...(bases ? data.bases.filter((s) => !s.candidate) : []),
   ];
   if (action && !visibleSites.includes(action.site))
     visibleSites.push(action.site);
+  const groups: Site[][] = [];
+  const chosen = action?.site;
+  for (const s of visibleSites
+    .filter((s) => s !== chosen)
+    .sort(
+      (a, b) => Number(b.status === "capable") - Number(a.status === "capable"),
+    )) {
+    const p = xy(position(s));
+    const nearby = groups.find(([first]) => {
+      const q = xy(position(first));
+      return (
+        Math.hypot(p.left - q.left, p.top - q.top) < (view.w < 500 ? 25 : 32)
+      );
+    });
+    if (nearby) nearby.push(s);
+    else groups.push([s]);
+  }
+  if (chosen) groups.push([chosen]);
   const backdrop = useMemo(
     () =>
       fallback
@@ -241,7 +291,7 @@ export function MapView({
         className="overlay"
         width="100%"
         height="100%"
-        aria-label="Sample highway stretches"
+        aria-label="Modelled highway stretches"
         style={{
           pointerEvents: fallback ? "auto" : "none",
           touchAction: "none",
@@ -277,14 +327,14 @@ export function MapView({
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
           />
-          {result.rows.map((r, i) => (
+          {lines.map((r, i) => (
             <path
               key={i}
-              d={paths[i]}
+              d={r.d}
               className="stretch"
               fill="none"
               stroke={colors[r.cls]}
-              strokeWidth={selected === i ? 9 : r.cls === 2 ? 4.8 : 3.4}
+              strokeWidth={r.active ? 9 : r.cls === 2 ? 4.8 : 3.4}
               strokeDasharray={r.cls === 2 ? "9 8" : undefined}
               strokeLinecap={r.cls === 2 ? "butt" : "round"}
               vectorEffect="non-scaling-stroke"
@@ -299,7 +349,7 @@ export function MapView({
               vectorEffect="non-scaling-stroke"
             >
               <title>
-                {result.rows[i].name} · {fmt(result.rows[i].total)} min
+                {result.rows[i].name} · {minutes(result.rows[i].total)}
               </title>
             </path>
           ))}
@@ -321,39 +371,48 @@ export function MapView({
             </span>
           ),
       )}
-      {visibleSites.map((site) => {
-        const isBase = !!site.source,
-          chosen = action?.site === site;
-        const idx = hospitals.indexOf(site);
-        const shift =
-          view.scale < 1.8
-            ? (
-                {
-                  0: [19, 6],
-                  3: [17, -14],
-                  5: [-10, 10],
-                  6: [-5, -12],
-                } as Record<number, number[]>
-              )[idx]
-            : null;
+      {groups.map((group) => {
+        const site = group[0],
+          many = group.length > 1;
+        const capableCount = group.filter((s) => s.status === "capable").length;
+        const label = many
+          ? group.length + " nearby sites · " + capableCount + " capable"
+          : site.name;
+        const type = site.base_status
+          ? "base"
+          : site.status === "capable"
+            ? "yes"
+            : site.status === "not_capable"
+              ? "no"
+              : "unknown";
         return (
           <button
-            key={site.name}
-            style={{
-              ...xy(site.point),
-              transform: `translate(-50%,-50%) translate(${shift?.[0] || 0}px,${shift?.[1] || 0}px)`,
-            }}
-            title={site.name}
-            aria-label={site.name}
+            key={site.id}
+            style={{ ...xy(position(site)), transform: "translate(-50%,-50%)" }}
+            title={label}
+            aria-label={label}
             className={
               "pin " +
-              (isBase ? "base" : confirmed(site) ? "yes" : "unknown") +
-              (chosen ? " chosen" : "")
+              (many ? "cluster" : type) +
+              (site === chosen ? " chosen" : "") +
+              (many ? " grouped" : "") +
+              (group.some((s) => s.flagged) ? " flagged" : "")
             }
-            onClick={() => openSite(site)}
+            onClick={() => (many ? openGroup(group) : openSite(site))}
           >
-            {isBase ? (
+            {many ? (
+              <>
+                {group.length}
+                {capableCount > 0 && (
+                  <i className="yes">
+                    <Plus size={11} strokeWidth={4} />
+                  </i>
+                )}
+              </>
+            ) : site.base_status ? (
               <Ambulance size={15} />
+            ) : site.status === "not_capable" ? (
+              <X size={15} />
             ) : (
               <Plus size={16} strokeWidth={4} />
             )}

@@ -5,6 +5,7 @@ let items = [],
   places = [],
   refs = new Set();
 for (const f of fs.readdirSync("tiles")) {
+  if (!/^\d+-\d+\.pbf$/.test(f)) continue;
   let [x, y] = f.split(".")[0].split("-").map(Number);
   let tile = new VectorTile(new Pbf(fs.readFileSync("tiles/" + f)));
   for (const l of [
@@ -39,3 +40,4 @@ console.log(
   [...refs].slice(0, 50),
 );
 fs.writeFileSync("tiles/raw.json", JSON.stringify({ items, places }));
+

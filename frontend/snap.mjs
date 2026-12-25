@@ -12,7 +12,7 @@ try {
   page.on("console", (m) => {
     if (m.type() === "error") console.log(m.text().slice(0, 160));
   });
-  await page.goto("http://127.0.0.1:5173/");
+  await page.goto("http://127.0.0.1:8000/");
   await page.waitForSelector("aside", { timeout: 15000 });
   await page.waitForTimeout(3300);
   console.log(
@@ -21,14 +21,15 @@ try {
   );
   await page.screenshot({ path: "desktop.png" });
   await page.locator("nav button").nth(1).click();
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(1700);
   await page.screenshot({ path: "capable.png" });
   await page.locator("nav button").last().click();
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(2700);
   await page.screenshot({ path: "compare.png" });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(1200);
   await page.screenshot({ path: "mobile.png" });
 } finally {
   await browser.close();
 }
+

@@ -1,4 +1,4 @@
-import asyncio
+﻿import asyncio
 import json
 
 import numpy as np
@@ -53,6 +53,7 @@ def tiny():
     points = [
         {
             "id": i,
+            "geometry": {"coordinates": [i, 0]},
             "properties": {
                 "km": km,
                 "path": [],
@@ -88,6 +89,12 @@ def test_direction_parallel_edges_and_unreachable():
         "no_route": 0.2,
     }
     assert report["features"][1]["properties"]["total"] is None
+    props = report["features"][0]["properties"]
+    assert props["base_id"] == "b" and props["hospital_id"] == "a"
+    assert report["features"][1]["properties"]["hospital_id"] is None
+    altered = e.coverage(scenario(added_bases=["c"], upgraded_hospitals=["u"]))
+    props = altered["features"][0]["properties"]
+    assert props["base_id"] == "c" and props["hospital_id"] == "u"
     json.dumps(report, allow_nan=False)
 
 
@@ -184,3 +191,4 @@ async def check_api():
             {"mode": "unknown"},
         ):
             assert (await client.post("/api/coverage", json=bad)).status_code == 422
+

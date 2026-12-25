@@ -1,104 +1,253 @@
-﻿import sites from "./sites.json";
+﻿import { useState, useEffect } from "react";
 export type Point = [number, number];
-export type Road = { path: Point[]; mid: Point; name: string; km: number };
-export type Fixture = {
-  roads: Road[];
+type Times = Record<
+  | "call"
+  | "scene"
+  | "cut"
+  | "limit"
+  | "trunk"
+  | "primary"
+  | "secondary"
+  | "tertiary"
+  | "other",
+  number
+>;
+export type Settings = Times & { include: boolean };
+export type Site = {
+  id: string;
+  name: string;
+  lon: number;
+  lat: number;
+  source_date: string;
+  source?: string;
+  base_status?: string;
+  candidate?: boolean;
+  snap_m: number;
+  flagged: boolean;
+  status?: "capable" | "not_capable" | "unverified";
+  notes?: string;
+  emergency_24x7?: string;
+  ct_scan?: string;
+  neurosurgeon?: string;
+  emergency_source?: string;
+  ct_source?: string;
+  neuro_source?: string;
+};
+type Meta = {
+  points: number;
+  sampled_km: number;
+  defaults: Times;
+  osm_dates: Record<string, string>;
+  assumed_bases: number;
+  unverified: number;
+  hospital_counts: { capable: number };
+  flagged_ids: string[];
+};
+type Basemap = {
   places: Record<string, Point>;
   base: GeoJSON.FeatureCollection;
 };
-export type Site = {
-  name: string;
-  point: Point;
-  date: string;
-  links: string[];
-  source: string;
+export type Dataset = Basemap & {
+  meta: Meta;
+  hospitals: Site[];
+  bases: Site[];
+  sites: Map<string, Site>;
+  defaults: Settings;
 };
-export const hospitals = sites.hospitals as Site[],
-  bases = sites.bases as Site[];
-export const confirmed = (s: Site) => s.links.every(Boolean);
-export const defaults = {
-  call: 5,
-  scene: 15,
-  limit: 60,
-  cut: 0,
-  trunk: 50,
-  primary: 40,
-  secondary: 35,
-  tertiary: 30,
-  other: 20,
-  include: false,
-};
-export type Settings = typeof defaults;
 export const colors = ["#2DD4BF", "#F59E0B", "#F43F5E", "#8796a9"];
 export const labels = ["Reachable", "Tight", "Beyond", "No route"];
+const classes = ["reachable", "tight", "beyond", "no_route"];
 export const fmt = (n: number) => n.toFixed(1);
-const distance = ([x, y]: Point, [a, b]: Point) =>
-  Math.hypot(
-    (x - a) * 111.195 * Math.cos(((y + b) * Math.PI) / 360),
-    (y - b) * 111.195,
+export const minutes = (n: number | null) =>
+  n === null ? "No route" : fmt(n) + " min";
+export const position = (s: Site): Point => [s.lon, s.lat];
+export type Action = { site: Site; km: number; saved: number };
+type Segment = {
+  id: number;
+  geometry: { coordinates: Point[] };
+  properties: {
+    midpoint: Point;
+    km: number;
+    ref: string;
+    highway: string;
+    osmid: number;
+    base_id: string | null;
+    hospital_id: string | null;
+    classification: string;
+    total: number | null;
+    breakdown: {
+      call_and_dispatch: number;
+      ambulance_to_crash: number | null;
+      time_at_scene: number;
+      crash_to_hospital: number | null;
+    };
+  };
+};
+type Coverage = { features: Segment[]; km_by_class: Record<string, number> };
+type Option = { id: string; newly_within_km: number; minutes_saved: number };
+type Rankings = { ambulances: Option[]; upgrades: Option[] };
+
+async function get<T>(
+  path: string,
+  signal: AbortSignal,
+  body?: string,
+): Promise<T> {
+  const response = await fetch(path, {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(60000)]),
+    ...(body
+      ? {
+          method: "POST",
+          body,
+          headers: { "Content-Type": "application/json" },
+        }
+      : {}),
+  });
+  if (!response.ok) throw Error(path + " returned " + response.status);
+  return response.json();
+}
+export async function bootstrap(signal: AbortSignal): Promise<Dataset> {
+  const [map, meta, records] = await Promise.all([
+    get<Basemap>("/basemap.json", signal),
+    get<Meta>("/api/meta", signal),
+    get<{ hospitals: Site[]; bases: Site[] }>("/api/facilities", signal),
+  ]);
+  if (
+    !map.base.features.length ||
+    !meta.points ||
+    !records.hospitals.length ||
+    !records.bases.length
+  )
+    throw Error("Missing planning data");
+  const sites = new Map(
+    [...records.hospitals, ...records.bases].map((s) => [s.id, s]),
   );
-export const active = bases.filter((s) =>
-  /Gurundia|Koida|Hemgir|Baragaon|Kuarmunda|Bisra|Sargipalli/.test(s.name),
-);
-export type Action = { site: Site; kind: "base" | "upgrade" };
-export function coverage(
-  roads: Road[],
-  settings: Settings,
-  mode: number,
-  action?: Action,
-) {
-  const s = settings;
-  const from = action?.kind === "base" ? [...active, action.site] : active;
-  const to = hospitals.filter(
-    (h) => !mode || confirmed(h) || s.include || h === action?.site,
-  );
-  const sums = [0, 0, 0, 0];
-  const rows = roads.map((r) => {
-    const nearest = (group: Site[]) =>
-      Math.min(...group.map((site) => distance(r.mid, site.point)));
-    const drive = (km: number) =>
-      (60 / (1 - s.cut / 100)) *
-      (Math.min(1, km) / s.other +
-        Math.min(2, Math.max(km - 1, 0)) / s.tertiary +
-        Math.min(3, Math.max(km - 3, 0)) / s.secondary +
-        Math.max(0, km - 6) / (r.name.startsWith("NH") ? s.trunk : s.primary));
-    const parts = [s.call, drive(nearest(from)), s.scene, drive(nearest(to))];
-    const total = parts.reduce((a, b) => a + b, 0);
-    const cls = !Number.isFinite(total)
-      ? 3
-      : total > s.limit
-        ? 2
-        : total >= Math.min(45, s.limit * 0.75)
-          ? 1
-          : 0;
-    sums[cls] += r.km;
-    return { ...r, parts, total, cls };
+  return {
+    ...map,
+    meta,
+    ...records,
+    sites,
+    defaults: { ...meta.defaults, include: false },
+  };
+}
+function readCoverage(c: Coverage, data: Dataset) {
+  const sums = classes.map((k) => c.km_by_class[k]);
+  if (
+    c.features.length !== data.meta.points ||
+    !sums.every(Number.isFinite) ||
+    Math.abs(sums.reduce((a, b) => a + b, 0) - data.meta.sampled_km) > 0.001
+  )
+    throw Error("Incomplete coverage");
+  const rows = c.features.map(({ id, properties: p, geometry }) => {
+    const b = p.breakdown,
+      cls = classes.indexOf(p.classification);
+    if (!p.midpoint || cls < 0 || !geometry.coordinates.length)
+      throw Error("Invalid stretch");
+    return {
+      id,
+      mid: p.midpoint,
+      path: geometry.coordinates,
+      km: p.km,
+      name: p.ref || p.highway.replace("_", " ") + " road",
+      osmid: p.osmid,
+      cls,
+      total: p.total,
+      parts: [
+        b.call_and_dispatch,
+        b.ambulance_to_crash,
+        b.time_at_scene,
+        b.crash_to_hospital,
+      ],
+      base: p.base_id ? data.sites.get(p.base_id) : undefined,
+      hospital: p.hospital_id ? data.sites.get(p.hospital_id) : undefined,
+    };
   });
   return { rows, sums };
 }
-export type Result = ReturnType<typeof coverage>;
-export function rank(
-  roads: Road[],
+export type Result = ReturnType<typeof readCoverage>;
+function useRequest<T>(key: string, load: (signal: AbortSignal) => Promise<T>) {
+  const [last, save] = useState<{ key: string; value: T }>();
+  const [failure, fail] = useState("");
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    if (!key || last?.key === key) return;
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () => {
+        load(controller.signal)
+          .then((value) => {
+            if (!controller.signal.aborted) {
+              save({ key, value });
+              fail("");
+            }
+          })
+          .catch(() => {
+            if (!controller.signal.aborted) fail(key);
+          });
+      },
+      last ? 180 : 0,
+    );
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [key, attempt]);
+  return {
+    value: last?.value,
+    pending: !!key && last?.key !== key,
+    error: !!key && failure === key,
+    retry: () => {
+      fail("");
+      retry((a) => a + 1);
+    },
+  };
+}
+export function useScenario(
+  data: Dataset,
+  mode: number,
   s: Settings,
-  before: Result,
-  kind: Action["kind"],
+  kind: number,
+  indices: number[],
+  after: boolean,
 ) {
-  const options =
-    kind === "base"
-      ? bases.filter((b) => !active.includes(b))
-      : hospitals.filter((h) => !confirmed(h));
-  return options
-    .map((site) => {
-      const result = coverage(roads, s, 2, { kind, site });
-      let km = 0,
-        saved = 0;
-      result.rows.forEach((row, i) => {
-        const prev = before.rows[i];
-        if (row.cls < 2 && prev.cls >= 2) km += row.km;
-        saved += prev.total - row.total;
-      });
-      return { site, kind, km, saved };
-    })
-    .sort((a, b) => b.km - a.km || b.saved - a.saved)
-    .slice(0, 5);
+  const { include, ...settings } = s;
+  const query = {
+    mode: mode === 0 ? "any" : "capable",
+    settings,
+    include_unverified: include,
+  };
+  const baseKey = JSON.stringify(query);
+  const ranking = useRequest(mode === 2 ? baseKey : "", async (signal) => {
+    const r = await get<Rankings>("/api/recommend", signal, baseKey);
+    return [r.ambulances, r.upgrades].map((options) =>
+      options.map((o) => {
+        const site = data.sites.get(o.id);
+        if (!site) throw Error("Missing facility");
+        return { site, km: o.newly_within_km, saved: o.minutes_saved };
+      }),
+    );
+  });
+  const ranked = ranking.pending ? [] : (ranking.value ?? []);
+  const choice = ranked[kind]?.[indices[kind]];
+  const action = mode === 2 && after ? choice : undefined;
+  const key = action
+    ? JSON.stringify({
+        ...query,
+        [kind === 0 ? "added_bases" : "upgraded_hospitals"]: [action.site.id],
+      })
+    : baseKey;
+  const coverage = useRequest(key, async (signal) =>
+    readCoverage(await get<Coverage>("/api/coverage", signal, key), data),
+  );
+  return {
+    ranked,
+    action,
+    choice,
+    result: coverage.value,
+    pending: coverage.pending,
+    error: coverage.error || ranking.error,
+    retry: () => {
+      coverage.retry();
+      ranking.retry();
+    },
+  };
 }
