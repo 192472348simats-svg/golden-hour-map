@@ -1,4 +1,5 @@
 # Golden Hour Map | Sundargarh pilot
+![Golden Hour Map dashboard](dashboard.png)
 
 Estimate access from sampled carriageways in Sundargarh, Odisha. This planning model cannot dispatch vehicles or predict survival. See [sources and review notes](SOURCES.md), [limitations](LIMITATIONS.md) and [validation](STEP_5.md).
 
