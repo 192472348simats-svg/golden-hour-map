@@ -37,6 +37,9 @@ def facilities(poly, police):
             ]
 
     hospitals = read("hospitals")
+    sources = {site["id"]: site["source"] for site in read("locations")}
+    for h in hospitals:
+        h["source"] = sources[h["id"]]
     bases = read("ambulance_bases")
     for r in bases:
         r["candidate"] = False
@@ -170,6 +173,7 @@ def main():
                         "geometry": {"type": "Point", "coordinates": ll(p.x, p.y)},
                         "properties": {
                             "osmid": way,
+                            "oneway": bool(direction),
                             "ref": ref,
                             "highway": road,
                             "km": segment.length / 1000,

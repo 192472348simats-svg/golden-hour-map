@@ -1,11 +1,11 @@
-﻿import json
+import json
 from pathlib import Path
 from typing import Literal
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
-from .routing import CLASSES, DEFAULT, Profiles
+from .routing import CLASSES, DEFAULT, Profiles, destinations
 
 DATA = Path(__file__).resolve().parents[2] / "data/processed"
 FIELDS = ("emergency_24x7", "ct_scan", "neurosurgeon")
@@ -63,6 +63,7 @@ class Engine:
         self.facilities = facilities
         self.bases = facilities["bases"]
         self.hospitals = facilities["hospitals"]
+        self.destinations = destinations(self.bases, self.hospitals)
         self.points = points
         self.km = np.array([p["properties"]["km"] for p in points])
         self.profiles = profiles
@@ -84,8 +85,14 @@ class Engine:
             or manifest["osm_dates"] != facilities["osm_dates"]
         ):
             raise ValueError("Rebuild mismatched processed data")
-        for key, array in zip(("bases", "hospitals"), profiles(DEFAULT)):
-            ids = [s["id"] for s in facilities[key]]
+        rows = dict(
+            bases=facilities["bases"],
+            destinations=destinations(facilities["bases"], facilities["hospitals"]),
+        )
+        if manifest["hospitals"] != [h["id"] for h in facilities["hospitals"]]:
+            raise ValueError("Invalid hospital inventory")
+        for key, array in zip(rows, profiles(DEFAULT), strict=True):
+            ids = [s["id"] for s in rows[key]]
             if (
                 ids != manifest[key]
                 or len(ids) != len(set(ids))
@@ -121,11 +128,11 @@ class Engine:
                 s["id"] for s in self.bases + self.hospitals if s["flagged"]
             ],
             "assumptions": [
-                "All baseline CHC origins are assumed. No live dispatch or traffic.",
+                "Baseline CHCs are assumed bases and destinations in any mode only. No live dispatch or traffic.",
                 "Emergency 24x7, CT and a neurosurgeon are the working definition. Unknown services fail the baseline.",
                 "Snap to nearest mapped road vertex. No access time. Review offsets over 500 m.",
                 "Night/rain reduction is a percentage. Tight begins at 75% of the limit capped at 45 minutes.",
-                "Kilometres measure mapped ways, including separate carriageways. Costs differ.",
+                "Carriageway km count separately mapped sides of divided roads separately. Costs differ.",
             ],
         }
 
@@ -145,11 +152,12 @@ class Engine:
         hidx = [
             i
             for i, h in enumerate(self.hospitals)
-            if q.mode == "any"
-            or status(h) == "capable"
+            if status(h) == "capable"
             or h["id"] in q.upgraded_hospitals
             or (q.include_unverified and status(h) == "unverified")
         ]
+        if q.mode == "any":
+            hidx = list(range(len(self.destinations)))
         factor = 1 - s.cut / 100
         a = minimum(amb, aidx) / factor
         h = minimum(hosp, hidx) / factor
@@ -166,7 +174,7 @@ class Engine:
             return ids[matrix[indices].argmin(axis=0)]
 
         origins = closest(amb, aidx, self.bases)
-        destinations = closest(hosp, hidx, self.hospitals)
+        destinations = closest(hosp, hidx, self.destinations)
         labels = categories(t, s.limit)
         features = []
         for i, point in enumerate(self.points):
@@ -237,4 +245,3 @@ class Engine:
             "upgrades": rank(self.hospitals, hosp, False),
             "note": "Compare coverage only. Costs differ. Minutes saved sum over previously routable samples.",
         }
-

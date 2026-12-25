@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import json
 
 import numpy as np
@@ -192,3 +192,77 @@ async def check_api():
         ):
             assert (await client.post("/api/coverage", json=bad)).status_code == 422
 
+
+def test_chcs_only_in_any_mode():
+    e = Engine.load()
+    chcs = {b["id"] for b in e.bases if not b["candidate"]}
+    assert len(chcs) == 17
+    hospital_ids = {h["id"] for h in e.hospitals}
+    assert chcs.isdisjoint(hospital_ids | e.upgrades | e.candidates)
+    assert sum(e.meta()["hospital_counts"].values()) == len(hospital_ids)
+    for settings in (
+        Settings(),
+        Settings(trunk=65, primary=55, secondary=45, tertiary=40, other=30),
+    ):
+        for mode, optimistic in [("any", False), ("capable", False), ("capable", True)]:
+            q = Scenario(mode=mode, include_unverified=optimistic, settings=settings)
+            indices = e.evaluate(q)[5]
+            eligible = {e.destinations[i]["id"] for i in indices}
+            assert eligible & chcs == (chcs if mode == "any" else set())
+            assert eligible.isdisjoint(e.candidates)
+            result = e.coverage(q)
+            chosen = {p["properties"]["hospital_id"] for p in result["features"]}
+            assert chosen <= eligible | {None}
+            assert bool(chosen & chcs) == (mode == "any")
+            if mode == "any" and settings == Settings():
+                assert result["km_by_class"]["beyond"] == pytest.approx(
+                    287.73, abs=0.005
+                )
+                # Isolate the CHC fix from the later medical-college correction.
+                before_college = [
+                    i
+                    for i in indices
+                    if e.destinations[i]["id"] != "h-osm-way-961351137"
+                ]
+                a, _, _, _, matrix, *_ = e.evaluate(q)
+                old = (
+                    a
+                    + matrix[before_college].min(axis=0)
+                    + settings.call
+                    + settings.scene
+                )
+                assert e.km[old > settings.limit].sum() == pytest.approx(
+                    299.04, abs=0.005
+                )
+            if mode == "capable" and not optimistic and settings == Settings():
+                assert result["km_by_class"]["beyond"] == pytest.approx(
+                    607.58, abs=0.005
+                )
+    with pytest.raises(ValueError):
+        e.evaluate(Scenario(upgraded_hospitals=[next(iter(chcs))]))
+
+
+def test_service_evidence_and_college():
+    import csv
+    from backend.app.engine import DATA, FIELDS
+
+    engine = Engine.load()
+    with (DATA.parent / "service_review.csv").open(encoding="utf8") as file:
+        review = {(r["id"], r["field"]): r for r in csv.DictReader(file)}
+    assert len(review) == 13
+    for h in engine.hospitals:
+        assert h["checked_by"] == "AI desk review, not confirmed by phone"
+        for field, source in zip(
+            FIELDS, ("emergency_source", "ct_source", "neuro_source"), strict=True
+        ):
+            row = review.pop((h["id"], field), None)
+            if row:
+                assert row["evidence"].strip() and h[source] == row["source"]
+                assert row["decision"] == h[field]
+            else:
+                assert h[field] == "unknown"
+    assert not review
+    (college,) = [h for h in engine.hospitals if h["id"] == "h-osm-way-961351137"]
+    assert college["source"].endswith("/way/961351137")
+    assert all(college[k] == "unknown" for k in FIELDS)
+    assert 22.09366 < college["lat"] < 22.09591 and 84.03476 < college["lon"] < 84.03710

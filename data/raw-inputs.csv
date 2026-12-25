@@ -1,0 +1,7 @@
+file,url,sha256
+eastern.osm.pbf,https://download.geofabrik.de/asia/india/eastern-zone-latest.osm.pbf,48599947cf3e602a1d2ec3831253d33b5e8d3540f7eb53822e11fa699d950146
+central.osm.pbf,https://download.geofabrik.de/asia/india/central-zone-latest.osm.pbf,02a61e8e14ee79a744062207323b9fc00c0b60c764e6f83e00f3f46f2b3833d4
+district.json,https://raw.githubusercontent.com/geohacker/india/master/district/india_district.geojson,89ae710eb9dd947a168cc7f812b4d7f3099765373f461b56bb69c3dbcf6fcbad
+nic.geojson,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2a9100cfa6ed33c90a3888e40b63400d876106d64ba4ab9148f3c0fd3c616f70
+hospitals.zip,https://github.com/yashveeeeeeer/india-geodata/releases/download/overture-places-india-2026-11-18/categories-hospital.zip,6137d8920d0c3a4f86a47b0859053879c27bfcb4cbf0c23cdb10360c9a78cc66
+nh.json,https://github.com/yashveeeeeeer/india-geodata/releases/download/infra/national-highways/INDIA_NATIONAL_HIGHWAY.geojson,f6c75e7686b50d52a8b61243f3dd8ae5c6b9f29d348416106fe871eda4497735

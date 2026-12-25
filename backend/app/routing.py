@@ -11,6 +11,11 @@ CLASSES = ("trunk", "primary", "secondary", "tertiary", "other")
 DEFAULT = (50, 40, 35, 30, 20)
 
 
+def destinations(bases, hospitals):
+    # Stable hospital prefix keeps intervention rows aligned. CHCs are any-only.
+    return hospitals + [base for base in bases if not base["candidate"]]
+
+
 def matrices(network, bases, hospitals, speeds=DEFAULT):
     u, v = network["u"], network["v"]
     n = int(network["size"])
@@ -28,7 +33,7 @@ def matrices(network, bases, hospitals, speeds=DEFAULT):
             ]
         return result
 
-    return travel(graph, bases), travel(graph.T.tocsr(), hospitals)
+    return travel(graph, bases), travel(graph.T.tocsr(), destinations(bases, hospitals))
 
 
 class Profiles:

@@ -26,6 +26,7 @@ export type Site = {
   flagged: boolean;
   status?: "capable" | "not_capable" | "unverified";
   notes?: string;
+  checked_by?: string;
   emergency_24x7?: string;
   ct_scan?: string;
   neurosurgeon?: string;
@@ -229,16 +230,45 @@ export function useScenario(
   const ranked = ranking.pending ? [] : (ranking.value ?? []);
   const choice = ranked[kind]?.[indices[kind]];
   const action = mode === 2 && after ? choice : undefined;
-  const key = action
-    ? JSON.stringify({
+  const scenario = action
+    ? {
         ...query,
         [kind === 0 ? "added_bases" : "upgraded_hospitals"]: [action.site.id],
-      })
-    : baseKey;
+      }
+    : query;
+  const key = JSON.stringify(scenario);
   const coverage = useRequest(key, async (signal) =>
     readCoverage(await get<Coverage>("/api/coverage", signal, key), data),
   );
+  // Compare the same destination rule and intervention at the second audited profile.
+  const fastKey = JSON.stringify({
+    ...scenario,
+    settings: {
+      ...settings,
+      trunk: 65,
+      primary: 55,
+      secondary: 45,
+      tertiary: 40,
+      other: 30,
+    },
+  });
+  const fast = useRequest(
+    coverage.pending || key === fastKey ? "" : fastKey,
+    async (signal) => {
+      const response = await get<Coverage>("/api/coverage", signal, fastKey);
+      const km = response.km_by_class.beyond;
+      if (!Number.isFinite(km)) throw Error("Missing faster profile");
+      return km;
+    },
+  );
   return {
+    fastKm:
+      key === fastKey
+        ? coverage.value?.sums[2]
+        : fast.pending
+          ? undefined
+          : fast.value,
+    fastError: fast.error,
     ranked,
     action,
     choice,

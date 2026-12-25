@@ -14,7 +14,7 @@ The project focuses on people injured on highways in Sundargarh district, Odisha
 
 ## Proposed solution
 
-At 500 m intervals, estimate the time from the emergency call to hospital arrival. Include dispatch, ambulance travel to the crash, time at the scene and travel to hospital. Compare access to any listed hospital with access to one that has all three documented services — 24-hour emergency care, a CT scanner and a neurosurgeon.
+At 500 m intervals, estimate the time from the emergency call to hospital arrival. Include dispatch, ambulance travel to the crash, time at the scene and travel to hospital. Compare access to any listed hospital or one of the 17 assumed CHC bases with access to one that has all three documented services — 24-hour emergency care, a CT scanner and a neurosurgeon.
 
 This is a working definition for planning. Unknown services do not qualify in the baseline. Selecting a stretch will show where the minutes go. Planners can then test one additional ambulance or one hospital upgrade and see which stretches move within the assumed 60-minute limit.
 
@@ -24,7 +24,7 @@ This is a working definition for planning. Unknown services do not qualify in th
 
 ## Road safety impact
 
-Rank options by highway kilometres newly within the limit, breaking ties by minutes saved. The two interventions can have different costs. The comparison will help planners shortlist sites for field checks. It cannot predict patient outcomes.
+Rank options by carriageway km newly within the limit, breaking ties by minutes saved. The two interventions can have different costs. The comparison will help planners shortlist sites for field checks. It cannot predict patient outcomes.
 
 ## Evidence
 

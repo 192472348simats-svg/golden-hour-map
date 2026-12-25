@@ -18,12 +18,19 @@ for (const width of [1366, 390])
     const exact = async (data: Record<string, unknown>) => {
       const response = await api("coverage", data);
       await expect(page.locator(".metric")).toHaveText(
-        response.km_by_class.beyond.toFixed(1) + "km",
+        response.km_by_class.beyond.toFixed(1) + "carriageway km",
       );
       await expect(page.locator(".hit")).toHaveCount(response.features.length);
       await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
     };
     await exact({ mode: "any" });
+    await expect(page.getByRole("switch")).toHaveCount(0);
+    await expect(page.locator(".estimate")).toContainText(
+      "Model estimate, assumed speeds",
+    );
+    await expect(page.locator(".faster b")).toHaveText("129.0 km", {
+      timeout: 30000,
+    });
     const box = await page.locator(".mapArea").boundingBox();
     const outline = await page
       .locator("svg.overlay g[transform]>path")
@@ -36,7 +43,7 @@ for (const width of [1366, 390])
     );
     const close = () =>
       page.getByRole("button", { name: "Close", exact: true }).click();
-    await page.getByText(/WARNINGS/).click();
+    await page.getByText("18 map pins to check").click();
     await expect(page.locator("dialog .siteRow")).toHaveCount(18);
     await page.locator("dialog .siteRow").first().click();
     await expect(page.locator("dialog")).toContainText("Verify location");
@@ -79,13 +86,20 @@ for (const width of [1366, 390])
     await page.getByRole("switch").click();
     if (width === 390) await page.getByLabel("Toggle coverage details").click();
     await page.locator("nav button").last().click();
+    await expect(page.locator(".faster b")).toHaveText("564.1 km");
+    if (width === 390) {
+      await expect(page.locator(".roadKey")).toBeInViewport();
+      const headline = await page.locator(".metric").boundingBox();
+      const cards = await page.locator(".compare").boundingBox();
+      expect(headline!.y + headline!.height).toBeLessThan(cards!.y);
+    }
     const ranking = await api("recommend");
     for (const [i, options] of [
       ranking.ambulances,
       ranking.upgrades,
     ].entries()) {
       await expect(page.locator(".cards strong").nth(i)).toHaveText(
-        "+" + options[0].newly_within_km.toFixed(1) + " km",
+        "+" + options[0].newly_within_km.toFixed(1) + " carriageway km",
       );
       await expect(
         page.locator(".cards select").nth(i).locator("option"),
@@ -97,10 +111,42 @@ for (const width of [1366, 390])
       "true",
     );
     await exact({ upgraded_hospitals: [ranking.upgrades[1].id] });
+    const faster = await api("coverage", {
+      upgraded_hospitals: [ranking.upgrades[1].id],
+      settings: {
+        trunk: 65,
+        primary: 55,
+        secondary: 45,
+        tertiary: 40,
+        other: 30,
+      },
+    });
+    await expect(page.locator(".faster b")).toHaveText(
+      faster.km_by_class.beyond.toFixed(1) + " km",
+    );
     await page.getByText("Before", { exact: true }).click();
     await page.getByLabel("Ambulance options").selectOption("2");
     await exact({ added_bases: [ranking.ambulances[2].id] });
     await expect(page.locator(".pin.chosen")).toHaveCount(1);
+    if (width === 390) {
+      for (const viewport of [
+        { width: 320, height: 568 },
+        { width: 568, height: 320 },
+        { width: 844, height: 390 },
+      ]) {
+        await page.setViewportSize(viewport);
+        await expect(page.locator(".roadKey")).toBeInViewport();
+        await expect(page.locator(".metric")).toBeInViewport();
+        await expect(page.locator(".compare")).toBeInViewport();
+        const map = await page.locator(".mapArea").boundingBox();
+        expect(map!.height).toBeGreaterThan(150);
+        expect(
+          await page
+            .locator(".roadKey .dash")
+            .evaluate((el) => getComputedStyle(el).maskImage),
+        ).toContain("gradient");
+      }
+    }
     expect(errors).toEqual([]);
   });
 test("Unavailable API shows an error and retries", async ({ page }) => {
@@ -127,7 +173,7 @@ test("Inspect a road on the map and zoom", async ({ page }) => {
   });
   if (!path) throw Error("No clickable road");
   await page.mouse.click(path[0], path[1]);
-  await expect(page.locator("dialog")).toContainText("Drive to hospital");
+  await expect(page.locator("dialog")).toContainText("Drive to destination");
   await expect(page.locator("dialog .siteRow")).toHaveCount(2);
   await page.keyboard.press("Escape");
   await page.getByLabel("Zoom in").click();
@@ -157,9 +203,12 @@ test("Best case, new speeds and failed coverage recovery", async ({
     },
   });
   const expected = (await res.json()).km_by_class.beyond.toFixed(1);
-  await expect(page.locator(".metric")).toHaveText(expected + "km", {
-    timeout: 30000,
-  });
+  await expect(page.locator(".metric")).toHaveText(
+    expected + "carriageway km",
+    {
+      timeout: 30000,
+    },
+  );
   await page.route(
     "**/api/coverage",
     (r) => r.fulfill({ status: 503, body: "Offline" }),

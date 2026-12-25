@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState, useMemo } from "react";
+﻿import { Fragment, useEffect, useRef, useState, useMemo } from "react";
 import maplibregl from "maplibre-gl";
 import { Plus, Minus, Scan, Layers, Ambulance, X } from "lucide-react";
 import {
@@ -121,7 +121,54 @@ export function MapView({
           active: i === selected,
         });
     });
-    return stretches.map((s) => ({ ...s, d: path(s.points) }));
+    // Join through way boundaries, including reversed geometry. Stop at branches.
+    // Keep the original sample paths for picking and the journey breakdown.
+    type Stretch = (typeof stretches)[number];
+    const ends = new Map<string, Stretch[]>();
+    for (const s of stretches) {
+      if (s.cls !== 2 || s.active) continue;
+      for (const end of [s.points[0], s.points.at(-1)!]) {
+        const key = end.join(",");
+        const group = ends.get(key) ?? [];
+        group.push(s);
+        ends.set(key, group);
+      }
+    }
+    const used = new Set<Stretch>();
+    const extend = (points: Point[]) => {
+      while (true) {
+        const key = points.at(-1)!.join(",");
+        const links = ends.get(key);
+        if (links?.length !== 2) return;
+        const next = links.find((s) => !used.has(s));
+        if (!next) return;
+        used.add(next);
+        const chain =
+          next.points[0].join(",") === key
+            ? next.points
+            : [...next.points].reverse();
+        points.push(...chain.slice(1));
+      }
+    };
+    const joined = [];
+    for (const s of stretches) {
+      if (used.has(s)) continue;
+      used.add(s);
+      const points = [...s.points];
+      if (s.cls === 2 && !s.active) {
+        extend(points);
+        extend(points.reverse());
+      }
+      joined.push({
+        cls: s.cls,
+        active: s.active,
+        d: path(points),
+        length: points.length,
+      });
+    }
+    return joined.sort(
+      (a, b) => Number(a.active) - Number(b.active) || a.length - b.length,
+    );
   }, [result, selected]);
   const district = data.base.features.at(-1)!.geometry as GeoJSON.Polygon;
   const boundary = useMemo(
@@ -174,7 +221,7 @@ export function MapView({
         pitchWithRotate: false,
         touchPitch: false,
         maxZoom: 14,
-        minZoom: 6,
+        minZoom: 4,
         renderWorldCopies: false,
       });
       m.touchZoomRotate.disableRotation();
@@ -198,11 +245,11 @@ export function MapView({
         h = el.clientHeight;
       if (!w || !h) return;
       const narrow = matchMedia("(max-width:900px)").matches;
-      const top = narrow ? 45 : 88,
-        bottom = narrow ? 55 : compare ? 246 : 90;
+      const top = narrow ? 32 : 88,
+        bottom = narrow ? (compare ? 28 : 55) : compare ? 246 : 90;
       const scale = Math.min(
         w / (narrow ? 1080 : 1120),
-        Math.max(160, h - top - bottom) / 550,
+        Math.max(narrow ? 100 : 160, h - top - bottom) / 550,
       );
       const offset = (top - bottom) / 2;
       const center = new maplibregl.MercatorCoordinate(
@@ -228,7 +275,7 @@ export function MapView({
       ? map.current.zoomTo(map.current.getZoom() + v)
       : setView((o) => ({
           ...o,
-          scale: Math.max(0.28, Math.min(9, o.scale * 2 ** v)),
+          scale: Math.max(0.16, Math.min(9, o.scale * 2 ** v)),
         }));
   const xy = (p: Point) => {
     const [a, b] = pos(p);
@@ -328,17 +375,29 @@ export function MapView({
             vectorEffect="non-scaling-stroke"
           />
           {lines.map((r, i) => (
-            <path
-              key={i}
-              d={r.d}
-              className="stretch"
-              fill="none"
-              stroke={colors[r.cls]}
-              strokeWidth={r.active ? 9 : r.cls === 2 ? 4.8 : 3.4}
-              strokeDasharray={r.cls === 2 ? "9 8" : undefined}
-              strokeLinecap={r.cls === 2 ? "butt" : "round"}
-              vectorEffect="non-scaling-stroke"
-            />
+            <Fragment key={i}>
+              {/* A dark casing per path keeps the opposite carriageway from filling the gaps. */}
+              {r.cls === 2 && (
+                <path
+                  d={r.d}
+                  fill="none"
+                  stroke="#07111d"
+                  strokeWidth={r.active ? 11 : 7}
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              )}
+              <path
+                d={r.d}
+                className="stretch"
+                fill="none"
+                stroke={colors[r.cls]}
+                strokeWidth={r.active ? 9 : r.cls === 2 ? 4.8 : 3.4}
+                strokeDasharray={r.cls === 2 ? "6 4" : undefined}
+                strokeLinecap={r.cls === 2 ? "butt" : "round"}
+                vectorEffect="non-scaling-stroke"
+              />
+            </Fragment>
           ))}
           {paths.map((d, i) => (
             <path
@@ -396,6 +455,9 @@ export function MapView({
               (many ? "cluster" : type) +
               (site === chosen ? " chosen" : "") +
               (many ? " grouped" : "") +
+              (site !== chosen && group.every((s) => s.status === "unverified")
+                ? " subdued"
+                : "") +
               (group.some((s) => s.flagged) ? " flagged" : "")
             }
             onClick={() => (many ? openGroup(group) : openSite(site))}

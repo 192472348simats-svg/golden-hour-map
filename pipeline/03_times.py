@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from backend.app.routing import DEFAULT, matrices
+from backend.app.routing import DEFAULT, destinations, matrices
 
 OUT = Path(__file__).resolve().parents[1] / "data/processed"
 
@@ -44,6 +44,7 @@ def main():
         np.save(OUT / f"T_{label}.npy", matrix)
     manifest = dict(
         speeds=DEFAULT,
+        destinations=[s["id"] for s in destinations(f["bases"], f["hospitals"])],
         points=amb.shape[1],
         osm_dates=f["osm_dates"],
         **{k: [s["id"] for s in f[k]] for k in ("bases", "hospitals")},

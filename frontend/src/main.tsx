@@ -96,7 +96,7 @@ const partNames = [
   "Call & dispatch",
   "Ambulance to crash",
   "Time at scene",
-  "Drive to hospital",
+  "Drive to destination",
 ];
 const partColors = ["#96a8c2", "#60a5fa", "#ffba49", "#2dd4bf"];
 function Breakdown({
@@ -148,12 +148,12 @@ function Breakdown({
       ))}
       <h3>Modelled journey</h3>
       {[r.base, r.hospital].map(
-        (site, i) =>
-          site && <SiteRow site={site} key={site.id} inspect={inspect} />,
+        (site, i) => site && <SiteRow site={site} key={i} inspect={inspect} />,
       )}
       <p>
         Times use the fastest mapped roads from an assumed base to the midpoint,
-        then to an eligible hospital. No live dispatch.{" "}
+        then to a destination. Only the first mode includes CHCs. No live
+        dispatch.{" "}
         <a
           target="_blank"
           href={"https://www.openstreetmap.org/way/" + r.osmid}
@@ -208,7 +208,7 @@ function SiteInfo({ site }: { site: Site }) {
         <p>
           {site.candidate
             ? "Candidate location for one additional ambulance."
-            : "Assumed ambulance base at a CHC."}{" "}
+            : "Assumed CHC base and destination in the first mode only. No head-injury capability assigned."}{" "}
           <a href={site.source} target="_blank">
             Location source ↗
           </a>
@@ -228,6 +228,17 @@ function SiteInfo({ site }: { site: Site }) {
             </b>
           </div>
         ))
+      )}
+      {site.checked_by && (
+        <p>
+          {site.checked_by}.{" "}
+          <a href={site.source} target="_blank">
+            {site.source?.includes("openstreetmap.org")
+              ? "OpenStreetMap building"
+              : "Overture via third-party GitHub mirror (ZIP)"}{" "}
+            ↗
+          </a>
+        </p>
       )}
       <p>
         Record date · {site.source_date}. {site.notes} Scenario changes do not
@@ -291,7 +302,8 @@ function Assumptions({
       <p>
         Each drive follows the fastest directed route using the assumed speeds
         above. The weather cut reduces speeds on both drives equally. Call and
-        scene times stay fixed.
+        scene times stay fixed. The faster comparison uses 65, 55, 45, 40 and 30
+        km/h in the same road order, with the same speed cut.
       </p>
       <p>
         Tight starts at 75% of the limit, capped at 45 minutes.{" "}
@@ -318,14 +330,17 @@ function App({ data }: { data: Dataset }) {
     select(-1);
     show(v.name);
   };
-  const { ranked, result, action, choice, error, pending, retry } = useScenario(
-    data,
-    mode,
-    s,
-    kind,
-    indices,
-    after,
-  );
+  const {
+    ranked,
+    result,
+    action,
+    choice,
+    error,
+    pending,
+    retry,
+    fastKm,
+    fastError,
+  } = useScenario(data, mode, s, kind, indices, after);
   if (!result) return <LoadState error={error} retry={retry} />;
   const { sums } = result,
     total = sums.reduce((a, b) => a + b, 0),
@@ -335,7 +350,7 @@ function App({ data }: { data: Dataset }) {
     select(-1);
   };
   const settings = () => show("Assumptions");
-  const steps = ["Any hospital", "Can treat head injury", "Fix the gap"];
+  const steps = ["Hospital or CHC", "Head injury care", "Fix the gap"];
   return (
     <main className={"mode" + mode} aria-busy={pending}>
       <header>
@@ -352,12 +367,12 @@ function App({ data }: { data: Dataset }) {
           <button
             onClick={() => {
               setGroup([...data.sites.values()].filter((v) => v.flagged));
-              show("Location warnings");
+              show("Map pins to check");
             }}
           >
             <small>
               <TriangleAlert size={14} />
-              {data.meta.flagged_ids.length} WARNINGS
+              {data.meta.flagged_ids.length} map pins to check
             </small>
           </button>
           <button
@@ -423,16 +438,42 @@ function App({ data }: { data: Dataset }) {
           <ChevronDown />
         </button>
         <div className="eyebrow">
-          <Route size={16} /> HIGHWAY COVERAGE
+          <Route size={16} /> CARRIAGEWAY COVERAGE
         </div>
         <div className="metric">
           <Animated value={sums[2]} />
-          <span>km</span>
+          <span>carriageway km</span>
         </div>
         <p className="caption">
-          of highway beyond the{" "}
-          {s.limit === 60 ? "golden hour" : s.limit + " min limit"}
+          beyond the {s.limit === 60 ? "golden hour" : s.limit + " min limit"}
         </p>
+        <div className="estimate">
+          <span>Model estimate, assumed speeds</span>
+          <span
+            className="faster"
+            title="Trunk, primary, secondary, tertiary and other roads at 65/55/45/40/30 km/h with the same weather cut"
+          >
+            Faster profile{" "}
+            <b>
+              {fastError
+                ? "Unavailable"
+                : fastKm == null
+                  ? "…"
+                  : fmt(fastKm) + " km"}
+            </b>
+          </span>
+        </div>
+        <div className="roadKey" aria-label="Road colour legend">
+          {labels.map((label, i) => (
+            <span key={label}>
+              <i
+                style={{ borderColor: colors[i] }}
+                className={i === 2 ? "dash" : ""}
+              />
+              {label}
+            </span>
+          ))}
+        </div>
         <div className="stack">
           {sums.map((n, i) => (
             <div
@@ -442,7 +483,7 @@ function App({ data }: { data: Dataset }) {
           ))}
         </div>
         <div className="total">
-          <span>{fmt(total)} km mapped</span>
+          <span>{fmt(total)} carriageway km</span>
           <span>{fmt((sums[2] / total) * 100)}% beyond</span>
         </div>
         <div className="details">
@@ -493,26 +534,28 @@ function App({ data }: { data: Dataset }) {
               Limit <b>{s.limit}m</b>
             </span>
           </div>
-          <button
-            className="switchrow"
-            role="switch"
-            aria-checked={s.include}
-            onClick={() => {
-              set({ ...s, include: !s.include });
-              setIndices([0, 0]);
-              choose(0);
-              toggle(false);
-            }}
-          >
-            Include unverified <span className="switch" />
-          </button>
-          <p className="muted">
-            {mode === 0
-              ? "Applies to head injury care in steps 2 and 3."
-              : s.include
-                ? "Best case assumes all unknown services exist."
-                : "Unknown services do not qualify."}
-          </p>
+          {mode !== 0 && (
+            <>
+              <button
+                className="switchrow"
+                role="switch"
+                aria-checked={s.include}
+                onClick={() => {
+                  set({ ...s, include: !s.include });
+                  setIndices([0, 0]);
+                  choose(0);
+                  toggle(false);
+                }}
+              >
+                Include unverified <span className="switch" />
+              </button>
+              <p className="muted">
+                {s.include
+                  ? "Best case assumes all unknown services exist."
+                  : "Unknown services do not qualify."}
+              </p>
+            </>
+          )}
           <button
             className="directory"
             onClick={() => {
@@ -540,7 +583,7 @@ function App({ data }: { data: Dataset }) {
             [
               "Check head injury care",
               "Compare improvements",
-              "Back to any hospital",
+              "Back to hospital or CHC",
             ][mode]
           }
           <ArrowRight size={17} />
@@ -620,7 +663,10 @@ function App({ data }: { data: Dataset }) {
                   >
                     {i ? <Hospital /> : <Ambulance />}
                     {i ? "Upgrade this hospital" : "Add an ambulance here"}
-                    <strong>+{fmt(item.km)} km</strong>
+                    <strong>
+                      +{fmt(item.km)}{" "}
+                      <span className="unit">carriageway km</span>
+                    </strong>
                   </button>
                   <select
                     aria-label={i ? "Hospital options" : "Ambulance options"}
@@ -657,11 +703,11 @@ function App({ data }: { data: Dataset }) {
         <Drawer title={dialog} close={close}>
           {[
             "Nearby facilities",
-            "Location warnings",
+            "Map pins to check",
             "Facility directory",
           ].includes(dialog) ? (
             <>
-              {dialog === "Location warnings" ? (
+              {dialog === "Map pins to check" ? (
                 <p>
                   These sites are more than 500 m from a mapped road node. They
                   remain in the analysis with no access time. Check the pins
@@ -669,8 +715,8 @@ function App({ data }: { data: Dataset }) {
                 </p>
               ) : (
                 <p>
-                  Choose a site to inspect its source and location. Amber
-                  warnings indicate an offset over 500 m.
+                  Choose a site to inspect its source and location. Amber dots
+                  indicate an offset over 500 m.
                 </p>
               )}
               {group.map((v) => (
@@ -693,10 +739,10 @@ function App({ data }: { data: Dataset }) {
                 Sundargarh district, Odisha ·{" "}
                 {data.meta.points.toLocaleString()} highway points. Road
                 snapshot {Object.values(data.meta.osm_dates)[0].slice(0, 10)}.
-                The network includes a 50 km buffer. Mapped kilometres include
-                separate carriageways. Numbered markers group sites. A teal plus
-                indicates at least one capable hospital. Click to inspect nearby
-                sites.
+                The network includes a 50 km buffer. Carriageway km include both
+                sides of a divided road when mapped individually. Numbered
+                markers group sites. A teal plus indicates at least one capable
+                hospital. Click to inspect nearby sites.
               </p>
               <p>
                 {definition} Of {data.hospitals.length} hospitals,{" "}
@@ -713,14 +759,15 @@ function App({ data }: { data: Dataset }) {
               </p>
               <p>
                 Fix the gap compares each option independently, ranked by newly
-                covered kilometres then total minutes saved across samples.
+                covered carriageway km then total minutes saved across samples.
                 Intervention costs differ.
               </p>
               <h3>Sources & credits</h3>
               <p>
                 © OpenStreetMap contributors via OpenFreeMap and OpenMapTiles ·
-                Geohacker India · NIC HealthGIS · Overture Maps via India
-                Geodata.{" "}
+                Geohacker India · NIC HealthGIS · Hospital pins from Overture
+                Maps via the third-party India Geodata GitHub mirror, except the
+                Sundargarh medical college building from OpenStreetMap.{" "}
                 <a href="/credits.txt" target="_blank">
                   Data and software credits ↗
                 </a>
@@ -748,7 +795,7 @@ function LoadState({ error, retry }: { error: boolean; retry: () => void }) {
       ) : (
         <>
           <Sunrise className="animate-pulse" />
-          Loading highway coverage…
+          Loading carriageway coverage…
         </>
       )}
     </div>

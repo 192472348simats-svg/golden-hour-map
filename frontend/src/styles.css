@@ -433,7 +433,13 @@ aside {
   border-radius: 2px;
 }
 .rows em.dash {
-  border-top: 4px dashed;
+  border-top: 4px solid;
+  mask-image: linear-gradient(
+    to right,
+    black 36%,
+    transparent 36% 64%,
+    black 64%
+  );
 }
 .divider {
   margin: 15px 0 18px;
@@ -725,7 +731,7 @@ dialog a {
   :root {
     --bar: 60px;
     --left: 0px;
-    --sheet: 186px;
+    --sheet: 208px;
   }
   header {
     padding: 0 14px;
@@ -904,23 +910,25 @@ dialog a {
     display: none;
   }
   .mode2 {
-    --sheet: 316px;
+    --cards: 165px;
+    --sheet: calc(155px + var(--cards));
   }
   .mode2 aside:not(.expanded) {
-    height: 154px;
+    height: calc(var(--sheet) - var(--cards));
+    bottom: var(--cards);
+    border-bottom: none;
   }
   .mode2 .next {
     display: none;
   }
-  .mode2 .mobileSettings {
-    bottom: 115px;
-  }
   .compare {
-    bottom: 154px;
+    bottom: 0;
     width: 100%;
     padding: 8px;
-    height: 162px;
+    height: var(--cards);
     overflow: auto;
+    border-radius: 0 !important;
+    box-shadow: none;
   }
   .comparehead {
     font-size: 11px;
@@ -954,22 +962,19 @@ dialog a {
   .maptools {
     top: 50%;
   }
-  .legend {
-    display: none;
-  }
-  .mode2 .mapArea {
-    bottom: 154px;
+  .mode2 {
+    --cards: 154px;
+    --sheet: calc(141px + var(--cards));
   }
   .mode2 aside:not(.expanded) {
+    padding-top: 10px;
+  }
+  .mode2 aside:not(.expanded) .stack,
+  .mode2 aside:not(.expanded) .total {
     display: none;
   }
   .mode2 .compare {
-    bottom: 0;
-    height: 154px;
-  }
-  .mode2 .mobileSettings {
-    bottom: 165px;
-    background: #14273a;
+    padding-block: 4px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1124,12 +1129,6 @@ dialog .warning {
   padding: 16px;
 }
 @media (max-width: 900px) {
-  .mode2 {
-    --sheet: 337px;
-  }
-  .compare {
-    height: 183px;
-  }
   .cards button.offset {
     font-size: 10px;
   }
@@ -1144,17 +1143,6 @@ dialog .warning {
   }
   .layerbox {
     max-width: 180px;
-  }
-}
-@media (max-width: 900px) and (max-height: 640px) {
-  .mode2 .compare {
-    height: 173px;
-  }
-  .mode2 .mapArea {
-    bottom: 173px;
-  }
-  .mode2 .mobileSettings {
-    bottom: 177px;
   }
 }
 @media (min-width: 901px) and (max-height: 840px) {
@@ -1220,5 +1208,324 @@ dialog .warning {
   }
   .metric {
     font-size: 34px;
+  }
+}
+
+.metric span {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.cards strong .unit {
+  font:
+    500 12px "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+@media (max-width: 900px) {
+  .metric span,
+  .cards strong .unit {
+    font-size: 11px;
+  }
+  .caption {
+    max-width: 36%;
+    font-size: 11px;
+  }
+}
+
+.pin.subdued {
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+  opacity: 0.6;
+  border-width: 1px;
+  box-shadow: none;
+}
+.pin.subdued svg {
+  width: 10px;
+  height: 10px;
+}
+.pin.subdued:not(.flagged)::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+}
+.pin.subdued:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+.pin.cluster:not(.subdued) {
+  width: 21px;
+  height: 21px;
+  font-size: 11px;
+  box-shadow: 0 0 0 1px #07111c88;
+}
+header small {
+  letter-spacing: 0.01em;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.estimate {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 8px;
+  color: #b0c1d3;
+  margin-top: 7px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.faster b {
+  color: #edf4ff;
+  font-variant-numeric: tabular-nums;
+}
+.roadKey {
+  display: none;
+}
+@media (min-width: 901px) and (max-height: 840px) {
+  .estimate {
+    font-size: 11px;
+    margin-top: 4px;
+  }
+  .mode1 .metric,
+  .mode2 .metric {
+    margin: 6px 0 0;
+    font-size: 48px;
+  }
+  .mode1 .stack,
+  .mode2 .stack,
+  .mode1 .rows,
+  .mode2 .rows {
+    margin-top: 10px;
+  }
+  .definition {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 900px) {
+  .pin.subdued {
+    width: 14px;
+    height: 14px;
+    font-size: 9px;
+  }
+  .pin.subdued svg {
+    width: 9px;
+    height: 9px;
+  }
+  header small {
+    font-size: 10px;
+  }
+  .estimate {
+    font-size: 11px;
+    margin-top: 4px;
+    line-height: 1.25;
+  }
+  .roadKey {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    margin-top: 9px;
+    color: #e3edf7;
+  }
+  .roadKey span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .roadKey i {
+    width: 14px;
+    border-top: 3px solid;
+  }
+  .roadKey .dash {
+    mask-image: linear-gradient(
+      to right,
+      black 36%,
+      transparent 36% 64%,
+      black 64%
+    );
+  }
+  aside:not(.expanded) {
+    padding-block: 13px 9px;
+  }
+  .metric {
+    margin-top: 5px;
+  }
+  .stack {
+    margin: 7px 0 3px;
+  }
+  .mode2 .compare {
+    background: #101b29;
+  }
+  .mode2 .comparehead {
+    margin-bottom: 3px;
+  }
+  .mode2 .cards {
+    margin-top: 5px;
+  }
+  .mode2 .compare .cards button.offset {
+    padding-top: 4px;
+  }
+  .mode2 .compare .cards article {
+    padding-block: 5px;
+  }
+}
+@media (max-width: 375px) {
+  header .brand h1 {
+    font-size: 15px;
+  }
+  header .brand svg {
+    width: 21px;
+  }
+  header small {
+    font-size: 9px;
+    padding-inline: 5px;
+  }
+  .estimate,
+  .roadKey {
+    font-size: 10px;
+  }
+  .roadKey i {
+    width: 11px;
+  }
+  .estimate {
+    gap: 2px;
+  }
+  aside:not(.expanded) {
+    padding-inline: 12px;
+  }
+  .metric {
+    font-size: 30px;
+  }
+  .caption {
+    font-size: 10px;
+  }
+  .cards strong .unit {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 900px) {
+  .pin.cluster:not(.subdued) {
+    width: 17px;
+    height: 17px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 350px) {
+  .cards button.offset {
+    font-size: 9px;
+  }
+  .mode2 .caption {
+    max-width: 39%;
+  }
+  .mode2 .maptools button {
+    height: 26px;
+    width: 26px;
+  }
+  .mode2 .credits {
+    font-size: 8px;
+  }
+}
+@media (max-height: 640px) and (max-width: 900px) {
+  .mode2 {
+    --sheet: calc(123px + var(--cards));
+  }
+  .mode2 aside:not(.expanded) {
+    padding-block: 10px 6px;
+  }
+  .mode2 .roadKey {
+    margin-top: 6px;
+  }
+  .mode2 .compare .cards button.offset {
+    font-size: 9px;
+  }
+  .mode2 .compare {
+    padding-inline: 6px;
+  }
+}
+/* Landscape phones need a map beside the summary and cards. */
+@media (min-width: 540px) and (max-width: 900px) and (max-height: 540px) {
+  :root {
+    --bar: 42px;
+    --panel: clamp(306px, 43vw, 368px);
+  }
+  nav {
+    top: calc(var(--bar) + 4px);
+    left: 4px;
+    transform: none;
+    width: calc(100% - var(--panel) - 8px);
+    padding: 3px;
+  }
+  nav button {
+    min-height: 36px;
+    font-size: 10px;
+    padding: 3px;
+  }
+  nav b {
+    display: none;
+  }
+  .mapArea {
+    inset: calc(var(--bar) + 40px) var(--panel) 0 0;
+  }
+  .credits {
+    font-size: 8px;
+    padding-inline: 3px;
+  }
+  .maptools button {
+    width: 27px;
+    height: 27px;
+  }
+  .legend {
+    display: none;
+  }
+  aside,
+  .mode2 aside:not(.expanded) {
+    inset: var(--bar) 0 0 auto;
+    height: auto;
+    max-height: none;
+    width: var(--panel);
+    border-radius: 0 !important;
+    padding: 10px 12px;
+  }
+  .mode2 aside:not(.expanded) {
+    bottom: var(--cards);
+  }
+  .mode2 .compare {
+    width: var(--panel);
+    right: 0;
+    left: auto;
+    transform: none;
+  }
+  .mobileSettings,
+  .mode2 .mobileSettings {
+    top: calc(var(--bar) + 5px);
+    bottom: auto;
+  }
+  .estimate,
+  .roadKey,
+  .caption,
+  .cards strong .unit {
+    font-size: 10px;
+  }
+  .roadKey i {
+    width: 11px;
+  }
+  .estimate {
+    gap: 2px;
+  }
+  .metric {
+    font-size: 30px;
+  }
+  .handle {
+    top: 8px;
+  }
+  .caption {
+    max-width: 39%;
+  }
+  .mode2 .cards button {
+    font-size: 10px;
+  }
+  .mode2 .cards article {
+    padding-inline: 5px;
   }
 }

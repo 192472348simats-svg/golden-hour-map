@@ -1,0 +1,21 @@
+# Sources | Sundargarh
+
+The [raw input ledger](data/raw-inputs.csv) lists each of the six filenames, download URLs and SHA-256 checksums for the model and preliminary screen.
+
+## Geography
+
+- Roads, named police nodes and the medical college building come from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Geofabrik India](https://download.geofabrik.de/asia/india.html), eastern and central extracts dated 24 December 2026. The derived network is under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).
+- The [Geohacker outline](https://github.com/geohacker/india/tree/master/district) supplies NAME_2 Sundargarh. Its currency and reuse terms require review. The [national highway layer](https://github.com/yashveeeeeeer/india-geodata/tree/main/data/infrastructure/national-highways) via India Geodata and datta07 serves only the [preliminary screen](data/STEP_1.md).
+- The packaged backdrop uses [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/) zoom 10 tiles. See [tile paths and attribution](frontend/public/credits.txt). These tiles never determine travel times.
+
+## Facilities
+
+- **56 hospital locations** came from Overture Maps Places 2026-11-18 through the [third-party India Geodata GitHub mirror](https://github.com/yashveeeeeeer/india-geodata/releases/download/overture-places-india-2026-11-18/categories-hospital.zip). [Original IDs and coordinates](data/verified/locations.csv) and [provider terms](data/credits/CREDITS.txt) are retained. The coordinates do not establish clinical services.
+- **Government Medical College and Hospital, Sundargarh** is the 57th record. See the [district notice](https://sundaragada.odisha.gov.in/sites/default/files/2026-08/3747_0.pdf) and [NTPC campus history](https://www.newindianexpress.com/states/odisha/2022/mar/24/ntpc-medical-college-to-start-operation-at-odishas-sundargarhfrom-september-2433667.html). The mirror's GMCH record ecac7155-e055-47cf-9767-f4714745370c falls in Rourkela at 22.22319, 84.82725 and was rejected. The eastern OSM extract labels [way 961351137](https://www.openstreetmap.org/way/961351137) NTPC Medical College and Hospital. The Shapely representative point of that building in longitude/latitude gives a proxy at 22.0947901 N, 84.0359512 E. It snaps 145.21 m to the road graph. The emergency entrance and three services are unconfirmed. The [district hospital directory](https://sundaragada.odisha.gov.in/en/directory/public-utilities/hospitals) lists Government Hospital, Sundargarh under PIN 770001. The college notice lists Sankara, PIN 770020. The Government Hospital pin at 22.118264 N, 84.036392 E is 2.60 km from the college building on the WGS84 ellipsoid. These records support separate locations. No shared entrance or common facility identifier was established, so both pins are retained.
+- The 17 baseline CHCs were name-matched to the [district list](https://sundaragada.odisha.gov.in/sites/default/files/2023-07/2021042553_0.pdf) using [NIC HealthGIS](https://github.com/planemad/india_health_facilities) locations from the same GitHub mirror. [GODL](https://www.data.gov.in/Godl) applies to the NIC source. The [older NHM list](https://nhmodisha.gov.in/wp-content/uploads/2024/02/Achievement.pdf) dates to 2014 and does not establish current deployments.
+
+## Service review and benchmarking
+
+**AI desk review, not confirmed by phone**. The [field ledger](data/service_review.csv) lists all 13 decisions, 12 distinct public URLs, supporting page content, reviewer label, date and facility ID. CWS has two fields on one page. Hospital pages cover Hi-Tech, Ispat General/SAIL, CWS, Jaiprakash, Apollo Rourkela and Shanti Bhavan. Only explicit decisions enter [the hospital table](data/verified/hospitals.csv). Missing evidence defaults to unknown. See [open questions](data/STEP_1.md).
+
+[OSRM](https://github.com/Project-OSRM/osrm-backend/wiki/Demo-server) supplied ten archived route comparisons. The [request ledger](verification/drive_times.csv) records exact URLs, dates and endpoint offsets. The dashboard computes both legs locally. [The submission](IDEA_SUBMISSION.md) links district fatality reporting and policy context separately.

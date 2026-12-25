@@ -6,14 +6,14 @@
   "worst_draw": 10,
   "worst_absolute_min": 42.40801655407162,
   "model_longer": 10,
-  "unverified_fields": 155,
-  "affected_hospitals": 53,
+  "unverified_fields": 158,
+  "affected_hospitals": 54,
   "by_field": {
-    "ct_scan": 51,
-    "emergency_24x7": 51,
-    "neurosurgeon": 53
+    "ct_scan": 52,
+    "emergency_24x7": 52,
+    "neurosurgeon": 54
   },
-  "scenarios": 1044,
-  "point_checks": 2056680,
+  "scenarios": 1053,
+  "point_checks": 2074410,
   "increases": 0
 }

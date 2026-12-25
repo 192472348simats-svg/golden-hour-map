@@ -38,7 +38,7 @@ print(Counter(locations[r['id']]['state'] for r in h))
 print(sum(float(locations[r['id']]['km_outside_district'])==0 for r in h),'in district')
 print('Unknown', {f:sum(r[f]=='unknown' for r in h) for f in fields})
 assert cap and p and b
-bases,any_h,qualified=[list(map(coord,rows)) for rows in (b,h,cap)]
+bases,any_h,qualified=[list(map(coord,rows)) for rows in (b,h+b,cap)]
 pairs=[]
 for point in map(coord,p):
     def nearest(group):

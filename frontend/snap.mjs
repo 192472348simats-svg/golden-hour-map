@@ -19,9 +19,17 @@ try {
     await page.locator(".maplibregl-map").boundingBox(),
     await page.locator("g[transform]").first().getAttribute("transform"),
   );
+  await page
+    .locator(".faster b")
+    .filter({ hasText: /km/ })
+    .waitFor({ timeout: 30000 });
   await page.screenshot({ path: "desktop.png" });
   await page.locator("nav button").nth(1).click();
   await page.waitForTimeout(1700);
+  await page
+    .locator(".faster b")
+    .filter({ hasText: /km/ })
+    .waitFor({ timeout: 30000 });
   await page.screenshot({ path: "capable.png" });
   await page.locator("nav button").last().click();
   await page.waitForTimeout(2700);
@@ -32,4 +40,3 @@ try {
 } finally {
   await browser.close();
 }
-

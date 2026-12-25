@@ -13,8 +13,9 @@ Preliminary district outline from https://github.com/geohacker/india
 Verify boundary reuse terms before public distribution.
 NIC HealthGIS, India Open Government License https://www.data.gov.in/Godl
 Sundargarh district institutions https://sundaragada.odisha.gov.in/sites/default/files/2023-07/2021042553_0.pdf
-Overture Maps and NIC extracts via https://github.com/yashveeeeeeer/india-geodata
-Facility points are selected, rounded and joined to service links shown in the map.
+Hospital pins from Overture Maps and CHC pins from NIC via third-party GitHub mirror https://github.com/yashveeeeeeer/india-geodata
+Government Medical College and Hospital, Sundargarh uses the OSM building at https://www.openstreetmap.org/way/961351137
+AI desk review, not confirmed by phone. Facility points are selected, rounded and joined to service links shown in the map.
 Overture attribution and license texts in /credits/CREDITS.txt and /credits/terms/.
 Source records in data/verified and research notes in data/STEP_1.md.
 

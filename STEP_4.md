@@ -23,9 +23,11 @@ For development, run npm.cmd run dev in frontend with FastAPI running on port 80
 
 ## What the controls do
 
+Coverage and gains use carriageway km. Divided roads mapped as separate ways contribute both sides. Any mode accepts hospitals and the 17 assumed CHC bases. Both head injury scenarios exclude those CHCs.
+
 - The dashboard gets settings, road dates and counts from GET /api/meta. GET /api/facilities supplies every hospital, assumed base and candidate. A numbered map marker opens a group of nearby sites. A teal plus on a group indicates at least one hospital with documented capabilities.
 - Choose a road for the four-part time estimate, midpoint and model-selected facilities. Coverage, travel times and class totals come from POST /api/coverage. The local basemap provides visual context only.
-- Fix the gap uses POST /api/recommend for independent options. Selecting a card or dropdown requests a new coverage response for one intervention. Before restores the unchanged scenario. The optional best case treats unknown fields as present, which can leave no eligible upgrades.
+- Fix the gap uses POST /api/recommend for independent options. Selecting a card or dropdown requests a new coverage response for one intervention. Before restores the unchanged scenario. The optional best case on steps 2 and 3 treats unknown fields as present, which can leave no eligible upgrades. The faster profile below the headline compares the same mode, selected intervention, time settings and weather reduction at 65/55/45/40/30 km/h. The coloured map uses the main profile.
 - The warning list includes candidate sites that may be inactive. A flagged location remains in the model with no access time to its road node. Site details show the offset and evidence. Facility status always describes the records, including when a hypothetical upgrade is selected.
 - See [Step 5](STEP_5.md) for the ten-route external comparison. See STEP_3.md for default assumptions, routing limitations and the offline build.
 
