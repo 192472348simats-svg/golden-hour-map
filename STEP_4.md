@@ -27,7 +27,7 @@ For development, run npm.cmd run dev in frontend with FastAPI running on port 80
 - Choose a road for the four-part time estimate, midpoint and model-selected facilities. Coverage, travel times and class totals come from POST /api/coverage. The local basemap provides visual context only.
 - Fix the gap uses POST /api/recommend for independent options. Selecting a card or dropdown requests a new coverage response for one intervention. Before restores the unchanged scenario. The optional best case treats unknown fields as present, which can leave no eligible upgrades.
 - The warning list includes candidate sites that may be inactive. A flagged location remains in the model with no access time to its road node. Site details show the offset and evidence. Facility status always describes the records, including when a hypothetical upgrade is selected.
-- No external travel-time verification has been performed. See STEP_3.md for default assumptions, routing limitations and the offline build.
+- See [Step 5](STEP_5.md) for the ten-route external comparison. See STEP_3.md for default assumptions, routing limitations and the offline build.
 
 ## Check the integration
 

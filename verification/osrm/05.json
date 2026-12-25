@@ -1,0 +1,42 @@
+{
+  "url": "https://router.project-osrm.org/route/v1/driving/85.0178500,22.2538200;85.0427245,22.2642765?overview=false&generate_hints=false",
+  "checked_utc": "2026-12-25T20:48:00.942018+00:00",
+  "response": {
+    "code": "Ok",
+    "routes": [
+      {
+        "legs": [
+          {
+            "steps": [],
+            "weight": 588.8,
+            "summary": "",
+            "duration": 588.8,
+            "distance": 8000.5
+          }
+        ],
+        "weight_name": "routability",
+        "weight": 588.8,
+        "duration": 588.8,
+        "distance": 8000.5
+      }
+    ],
+    "waypoints": [
+      {
+        "distance": 373.2013637,
+        "name": "",
+        "location": [
+          85.014915,
+          22.251846
+        ]
+      },
+      {
+        "distance": 0,
+        "name": "Rourkela - Bisra -Jaraikela Road",
+        "location": [
+          85.042725,
+          22.264277
+        ]
+      }
+    ]
+  }
+}

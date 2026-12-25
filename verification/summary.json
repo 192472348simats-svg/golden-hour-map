@@ -1,0 +1,19 @@
+{
+  "drives": 10,
+  "mean_absolute_min": 9.969783232829014,
+  "median_absolute_min": 6.032969875975489,
+  "mean_signed_min": 9.969783232829014,
+  "worst_draw": 10,
+  "worst_absolute_min": 42.40801655407162,
+  "model_longer": 10,
+  "unverified_fields": 155,
+  "affected_hospitals": 53,
+  "by_field": {
+    "ct_scan": 51,
+    "emergency_24x7": 51,
+    "neurosurgeon": 53
+  },
+  "scenarios": 1044,
+  "point_checks": 2056680,
+  "increases": 0
+}

@@ -1,0 +1,42 @@
+{
+  "url": "https://router.project-osrm.org/route/v1/driving/84.9418200,21.8882100;84.9572509,21.9355713?overview=false&generate_hints=false",
+  "checked_utc": "2026-12-25T20:47:55.443215+00:00",
+  "response": {
+    "code": "Ok",
+    "routes": [
+      {
+        "legs": [
+          {
+            "steps": [],
+            "weight": 553.5,
+            "summary": "",
+            "duration": 553.5,
+            "distance": 12586.5
+          }
+        ],
+        "weight_name": "routability",
+        "weight": 553.5,
+        "duration": 553.5,
+        "distance": 12586.5
+      }
+    ],
+    "waypoints": [
+      {
+        "distance": 56.6914234,
+        "name": "",
+        "location": [
+          84.941281,
+          21.888305
+        ]
+      },
+      {
+        "distance": 0,
+        "name": "Rajamunda - Rimuli Road",
+        "location": [
+          84.957251,
+          21.935571
+        ]
+      }
+    ]
+  }
+}

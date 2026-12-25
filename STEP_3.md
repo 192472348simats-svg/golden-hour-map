@@ -50,7 +50,7 @@ The first module uses pyosmium for local OSM import. The second uses OSMnx for p
 - Sampling restarts at each qualifying way fragment, using the midpoint of each 500 m interval and the shorter final remainder. Lengths are summed by mapped way, including separate carriageways. Duplicate regional way IDs are removed. Links inherit parent speeds. Motorways without a configured class use other. Access and one-way tags are interpreted conservatively. Turn restrictions, conditional access, live speeds and dispatch availability are not modelled.
 - All 17 baseline origins are assumed. Candidate inputs are additional NIC CHC and PHC points and named OSM police nodes in the district, excluding locations within 50 m of an existing origin or earlier candidate. Police buildings mapped solely as polygons are absent. Verify site feasibility before considering any deployment.
 - Snap distances are straight-line offsets to original mapped road vertices, with no added access time. Flagged sites still participate. Some pins are several kilometres from a road node. Review flagged_sites.csv before interpreting results. The 53 hospitals with unknown capabilities could materially change the comparison. No medical advice or patient outcome inference.
-- The UI remains a separate sample until Step 4. No external route validation has been performed yet.
+- The UI remains a separate sample until Step 4. See [Step 5](STEP_5.md) for the subsequent external comparison.
 
 ## Sources
 

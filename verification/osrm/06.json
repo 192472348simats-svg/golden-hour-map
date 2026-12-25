@@ -1,0 +1,42 @@
+{
+  "url": "https://router.project-osrm.org/route/v1/driving/84.0562041,22.1310401;84.0438239,22.1214903?overview=false&generate_hints=false",
+  "checked_utc": "2026-12-25T20:48:02.814480+00:00",
+  "response": {
+    "code": "Ok",
+    "routes": [
+      {
+        "legs": [
+          {
+            "steps": [],
+            "weight": 294.8,
+            "summary": "",
+            "duration": 294.8,
+            "distance": 3397.1
+          }
+        ],
+        "weight_name": "routability",
+        "weight": 294.8,
+        "duration": 294.8,
+        "distance": 3397.1
+      }
+    ],
+    "waypoints": [
+      {
+        "distance": 0,
+        "name": "Sambalpur - Sundargarh - Rourkela Highway",
+        "location": [
+          84.056204,
+          22.13104
+        ]
+      },
+      {
+        "distance": 17.06443034,
+        "name": "",
+        "location": [
+          84.043988,
+          22.12151
+        ]
+      }
+    ]
+  }
+}

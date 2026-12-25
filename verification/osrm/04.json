@@ -1,0 +1,42 @@
+{
+  "url": "https://router.project-osrm.org/route/v1/driving/84.7735500,22.2843000;84.8420195,22.2536517?overview=false&generate_hints=false",
+  "checked_utc": "2026-12-25T20:47:59.129152+00:00",
+  "response": {
+    "code": "Ok",
+    "routes": [
+      {
+        "legs": [
+          {
+            "steps": [],
+            "weight": 1029.3,
+            "summary": "",
+            "duration": 1029.3,
+            "distance": 20772.8
+          }
+        ],
+        "weight_name": "routability",
+        "weight": 1029.3,
+        "duration": 1029.3,
+        "distance": 20772.8
+      }
+    ],
+    "waypoints": [
+      {
+        "distance": 156.1166982,
+        "name": "",
+        "location": [
+          84.773894,
+          22.285673
+        ]
+      },
+      {
+        "distance": 0,
+        "name": "",
+        "location": [
+          84.84202,
+          22.253652
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,156 @@
+hospital_id,hospital,field,value,evidence_column,review_date,lat,lon,notes
+h-ff1b3179-6686-496a-999d-78ac468093ad,Ambica Birsa Munda Hospital,ct_scan,unknown,ct_source,2026-12-26,22.2220891,84.8148651,District | Check services and entrance before use.
+h-ff1b3179-6686-496a-999d-78ac468093ad,Ambica Birsa Munda Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.2220891,84.8148651,District | Check services and entrance before use.
+h-ff1b3179-6686-496a-999d-78ac468093ad,Ambica Birsa Munda Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.2220891,84.8148651,District | Check services and entrance before use.
+h-db8a13a6-ddd1-42f2-b604-4cac770d8aa0,Apex Super Speciality Hospital and IVF Centre,ct_scan,unknown,ct_source,2026-12-26,21.8763687,83.3831542,Buffer | Check services and entrance before use.
+h-db8a13a6-ddd1-42f2-b604-4cac770d8aa0,Apex Super Speciality Hospital and IVF Centre,emergency_24x7,unknown,emergency_source,2026-12-26,21.8763687,83.3831542,Buffer | Check services and entrance before use.
+h-db8a13a6-ddd1-42f2-b604-4cac770d8aa0,Apex Super Speciality Hospital and IVF Centre,neurosurgeon,unknown,neuro_source,2026-12-26,21.8763687,83.3831542,Buffer | Check services and entrance before use.
+h-6d7165bb-ae6c-4442-bc38-c14bf80c411d,"Basanti Hospital, Belpahar",ct_scan,unknown,ct_source,2026-12-26,21.8069,83.86147,Buffer | Check services and entrance before use.
+h-6d7165bb-ae6c-4442-bc38-c14bf80c411d,"Basanti Hospital, Belpahar",emergency_24x7,unknown,emergency_source,2026-12-26,21.8069,83.86147,Buffer | Check services and entrance before use.
+h-6d7165bb-ae6c-4442-bc38-c14bf80c411d,"Basanti Hospital, Belpahar",neurosurgeon,unknown,neuro_source,2026-12-26,21.8069,83.86147,Buffer | Check services and entrance before use.
+h-6cc31598-86af-463b-ac3f-2e8f061420ab,Bonai Hospital,ct_scan,unknown,ct_source,2026-12-26,21.8199349,84.9565392,District | Check services and entrance before use.
+h-6cc31598-86af-463b-ac3f-2e8f061420ab,Bonai Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.8199349,84.9565392,District | Check services and entrance before use.
+h-6cc31598-86af-463b-ac3f-2e8f061420ab,Bonai Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.8199349,84.9565392,District | Check services and entrance before use.
+h-736852f0-b361-4844-b50b-844b82f77bdb,Central Hospital,ct_scan,unknown,ct_source,2026-12-26,22.0346424,85.4363319,Buffer | Check services and entrance before use.
+h-736852f0-b361-4844-b50b-844b82f77bdb,Central Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.0346424,85.4363319,Buffer | Check services and entrance before use.
+h-736852f0-b361-4844-b50b-844b82f77bdb,Central Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.0346424,85.4363319,Buffer | Check services and entrance before use.
+h-d8c366d0-9508-4fca-aad0-c72cf085d071,Central Hospital,ct_scan,unknown,ct_source,2026-12-26,21.8479376,83.9174645,Buffer | Check services and entrance before use.
+h-d8c366d0-9508-4fca-aad0-c72cf085d071,Central Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.8479376,83.9174645,Buffer | Check services and entrance before use.
+h-d8c366d0-9508-4fca-aad0-c72cf085d071,Central Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.8479376,83.9174645,Buffer | Check services and entrance before use.
+h-4c3d2d47-e200-4e4b-b3ed-4c1f57b662a9,City Hospital,ct_scan,unknown,ct_source,2026-12-26,22.2247429,84.8248162,District | Check services and entrance before use.
+h-4c3d2d47-e200-4e4b-b3ed-4c1f57b662a9,City Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.2247429,84.8248162,District | Check services and entrance before use.
+h-4c3d2d47-e200-4e4b-b3ed-4c1f57b662a9,City Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.2247429,84.8248162,District | Check services and entrance before use.
+h-863d0f6c-d7b3-4dc6-af1e-33b2f48695ce,CWS Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.2554043,84.9008927,District | Check services and entrance before use.
+h-84a4e9d7-2a28-417f-b6ec-4c388be15039,District Head Quarter Hospital,ct_scan,unknown,ct_source,2026-12-26,21.4735367,83.9744476,Buffer | Check services and entrance before use.
+h-84a4e9d7-2a28-417f-b6ec-4c388be15039,District Head Quarter Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.4735367,83.9744476,Buffer | Check services and entrance before use.
+h-84a4e9d7-2a28-417f-b6ec-4c388be15039,District Head Quarter Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.4735367,83.9744476,Buffer | Check services and entrance before use.
+h-85664b2a-4f1d-4c22-879f-6e6f2d05b373,District Headquarter Hospital,ct_scan,unknown,ct_source,2026-12-26,21.8535227,84.0170772,Buffer | Check services and entrance before use.
+h-85664b2a-4f1d-4c22-879f-6e6f2d05b373,District Headquarter Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.8535227,84.0170772,Buffer | Check services and entrance before use.
+h-85664b2a-4f1d-4c22-879f-6e6f2d05b373,District Headquarter Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.8535227,84.0170772,Buffer | Check services and entrance before use.
+h-a099fd83-535e-4e0f-b397-8c2b9e404d9f,"District Headquarter Hospital, Deogarh",ct_scan,unknown,ct_source,2026-12-26,21.539694,84.731302,Buffer | Check services and entrance before use.
+h-a099fd83-535e-4e0f-b397-8c2b9e404d9f,"District Headquarter Hospital, Deogarh",emergency_24x7,unknown,emergency_source,2026-12-26,21.539694,84.731302,Buffer | Check services and entrance before use.
+h-a099fd83-535e-4e0f-b397-8c2b9e404d9f,"District Headquarter Hospital, Deogarh",neurosurgeon,unknown,neuro_source,2026-12-26,21.539694,84.731302,Buffer | Check services and entrance before use.
+h-69a25eea-7335-408b-9d1a-1e85ebc7f922,District Headquarters Hospital,ct_scan,unknown,ct_source,2026-12-26,21.6286524,85.5963883,Buffer | Check services and entrance before use.
+h-69a25eea-7335-408b-9d1a-1e85ebc7f922,District Headquarters Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.6286524,85.5963883,Buffer | Check services and entrance before use.
+h-69a25eea-7335-408b-9d1a-1e85ebc7f922,District Headquarters Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.6286524,85.5963883,Buffer | Check services and entrance before use.
+h-b8df8456-e8fd-43bc-b996-ecb1359832a2,"District Hospital, Jashpur Nagar",ct_scan,unknown,ct_source,2026-12-26,22.882311,84.137234,Buffer | Check services and entrance before use.
+h-b8df8456-e8fd-43bc-b996-ecb1359832a2,"District Hospital, Jashpur Nagar",emergency_24x7,unknown,emergency_source,2026-12-26,22.882311,84.137234,Buffer | Check services and entrance before use.
+h-b8df8456-e8fd-43bc-b996-ecb1359832a2,"District Hospital, Jashpur Nagar",neurosurgeon,unknown,neuro_source,2026-12-26,22.882311,84.137234,Buffer | Check services and entrance before use.
+h-4d325ec3-f55a-4b2c-a437-c7a112eaba23,ESIC Model Hospital,ct_scan,unknown,ct_source,2026-12-26,22.2346055,84.8199064,District | Check services and entrance before use.
+h-4d325ec3-f55a-4b2c-a437-c7a112eaba23,ESIC Model Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.2346055,84.8199064,District | Check services and entrance before use.
+h-4d325ec3-f55a-4b2c-a437-c7a112eaba23,ESIC Model Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.2346055,84.8199064,District | Check services and entrance before use.
+h-0f89102c-fb52-4cdf-902c-c515b0342dcb,Fertiliser Hospital,ct_scan,unknown,ct_source,2026-12-26,22.1896209,84.862839,District | Check services and entrance before use.
+h-0f89102c-fb52-4cdf-902c-c515b0342dcb,Fertiliser Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.1896209,84.862839,District | Check services and entrance before use.
+h-0f89102c-fb52-4cdf-902c-c515b0342dcb,Fertiliser Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.1896209,84.862839,District | Check services and entrance before use.
+h-9267da57-e028-4858-9452-cabfae2fb513,"Fortis O P Jindal Hospital, Tamnar",ct_scan,unknown,ct_source,2026-12-26,22.09623,83.43455,Buffer | Check services and entrance before use.
+h-9267da57-e028-4858-9452-cabfae2fb513,"Fortis O P Jindal Hospital, Tamnar",emergency_24x7,unknown,emergency_source,2026-12-26,22.09623,83.43455,Buffer | Check services and entrance before use.
+h-9267da57-e028-4858-9452-cabfae2fb513,"Fortis O P Jindal Hospital, Tamnar",neurosurgeon,unknown,neuro_source,2026-12-26,22.09623,83.43455,Buffer | Check services and entrance before use.
+h-7888d91f-e200-45a7-a3f5-48c840a9b474,Fortis OP Jindal Hospital and Research Centre,ct_scan,unknown,ct_source,2026-12-26,21.9272804,83.3591578,Buffer | Check services and entrance before use.
+h-7888d91f-e200-45a7-a3f5-48c840a9b474,Fortis OP Jindal Hospital and Research Centre,emergency_24x7,unknown,emergency_source,2026-12-26,21.9272804,83.3591578,Buffer | Check services and entrance before use.
+h-7888d91f-e200-45a7-a3f5-48c840a9b474,Fortis OP Jindal Hospital and Research Centre,neurosurgeon,unknown,neuro_source,2026-12-26,21.9272804,83.3591578,Buffer | Check services and entrance before use.
+h-4472b3fe-686b-4ad1-8b9b-c2ffc6a5a0ff,Government Hospital Parlahada,ct_scan,unknown,ct_source,2026-12-26,21.4338185,85.1907352,Buffer | Check services and entrance before use.
+h-4472b3fe-686b-4ad1-8b9b-c2ffc6a5a0ff,Government Hospital Parlahada,emergency_24x7,unknown,emergency_source,2026-12-26,21.4338185,85.1907352,Buffer | Check services and entrance before use.
+h-4472b3fe-686b-4ad1-8b9b-c2ffc6a5a0ff,Government Hospital Parlahada,neurosurgeon,unknown,neuro_source,2026-12-26,21.4338185,85.1907352,Buffer | Check services and entrance before use.
+h-90de1183-3526-4cde-a8e5-ab081ecec847,"Government Hospital, Sundargarh",ct_scan,unknown,ct_source,2026-12-26,22.118264,84.036392,District | Confirm identity and CT service with DHH before linking programme records.
+h-90de1183-3526-4cde-a8e5-ab081ecec847,"Government Hospital, Sundargarh",emergency_24x7,unknown,emergency_source,2026-12-26,22.118264,84.036392,District | Confirm identity and CT service with DHH before linking programme records.
+h-90de1183-3526-4cde-a8e5-ab081ecec847,"Government Hospital, Sundargarh",neurosurgeon,unknown,neuro_source,2026-12-26,22.118264,84.036392,District | Confirm identity and CT service with DHH before linking programme records.
+h-293c1945-4cb8-47cb-8c76-3c316ff3d2a8,Hi Tech Medical College and Hospital,ct_scan,unknown,ct_source,2026-12-26,22.2235241,84.8301207,District | Diagnostic page describes planned CT only.
+h-293c1945-4cb8-47cb-8c76-3c316ff3d2a8,Hi Tech Medical College and Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.2235241,84.8301207,District | Diagnostic page describes planned CT only.
+h-44d15ff6-18f3-4c9f-86a4-bc46d2aa988d,Holy Cross Hospital,ct_scan,unknown,ct_source,2026-12-26,22.742823,83.9544581,Buffer | Check services and entrance before use.
+h-44d15ff6-18f3-4c9f-86a4-bc46d2aa988d,Holy Cross Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.742823,83.9544581,Buffer | Check services and entrance before use.
+h-44d15ff6-18f3-4c9f-86a4-bc46d2aa988d,Holy Cross Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.742823,83.9544581,Buffer | Check services and entrance before use.
+h-3fd21c39-d859-40d3-88a9-4630dff3a62e,Ispat General Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.2634169,84.8665497,District | Separate IGH listing. Do not inherit Apollo capabilities.
+h-3fd21c39-d859-40d3-88a9-4630dff3a62e,Ispat General Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.2634169,84.8665497,District | Separate IGH listing. Do not inherit Apollo capabilities.
+h-3a772a0a-ff3e-4cea-84b6-bc8d89d4cf27,J M J Morning Star Hospital,ct_scan,unknown,ct_source,2026-12-26,21.8912031,83.4156034,Buffer | Check services and entrance before use.
+h-3a772a0a-ff3e-4cea-84b6-bc8d89d4cf27,J M J Morning Star Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.8912031,83.4156034,Buffer | Check services and entrance before use.
+h-3a772a0a-ff3e-4cea-84b6-bc8d89d4cf27,J M J Morning Star Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.8912031,83.4156034,Buffer | Check services and entrance before use.
+h-ab5378d3-8248-4c2c-8072-aaff2a47661e,Jagnyaseni Hospital,ct_scan,unknown,ct_source,2026-12-26,21.8850075,84.0258674,Buffer | Check services and entrance before use.
+h-ab5378d3-8248-4c2c-8072-aaff2a47661e,Jagnyaseni Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.8850075,84.0258674,Buffer | Check services and entrance before use.
+h-ab5378d3-8248-4c2c-8072-aaff2a47661e,Jagnyaseni Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.8850075,84.0258674,Buffer | Check services and entrance before use.
+h-7132b3bd-24bc-4273-ac98-1072eb6ecdcd,Jahangir Gandhi Hospital,ct_scan,unknown,ct_source,2026-12-26,21.8033101,83.8628682,Buffer | Check services and entrance before use.
+h-7132b3bd-24bc-4273-ac98-1072eb6ecdcd,Jahangir Gandhi Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.8033101,83.8628682,Buffer | Check services and entrance before use.
+h-7132b3bd-24bc-4273-ac98-1072eb6ecdcd,Jahangir Gandhi Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.8033101,83.8628682,Buffer | Check services and entrance before use.
+h-4f505501-384e-424a-b6f9-7a92abc64061,Kanha Hospital,ct_scan,unknown,ct_source,2026-12-26,21.8836648,83.397063,Buffer | Check services and entrance before use.
+h-4f505501-384e-424a-b6f9-7a92abc64061,Kanha Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.8836648,83.397063,Buffer | Check services and entrance before use.
+h-4f505501-384e-424a-b6f9-7a92abc64061,Kanha Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.8836648,83.397063,Buffer | Check services and entrance before use.
+h-7c5bab20-a5ea-4edc-ba4d-994d615456db,Kiriburu General Hospital,ct_scan,unknown,ct_source,2026-12-26,22.1071356,85.2941685,Buffer | Check services and entrance before use.
+h-7c5bab20-a5ea-4edc-ba4d-994d615456db,Kiriburu General Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.1071356,85.2941685,Buffer | Check services and entrance before use.
+h-7c5bab20-a5ea-4edc-ba4d-994d615456db,Kiriburu General Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.1071356,85.2941685,Buffer | Check services and entrance before use.
+h-4aa23b62-a784-4250-8cd8-967eba208867,Kirodimal Government Hospital,ct_scan,unknown,ct_source,2026-12-26,21.8915233,83.3961521,Buffer | Check services and entrance before use.
+h-4aa23b62-a784-4250-8cd8-967eba208867,Kirodimal Government Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.8915233,83.3961521,Buffer | Check services and entrance before use.
+h-4aa23b62-a784-4250-8cd8-967eba208867,Kirodimal Government Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.8915233,83.3961521,Buffer | Check services and entrance before use.
+h-c19d8894-ea6c-49a4-84d3-5fd6d8825685,Krishna Vikash Multi Speciality Hospital,ct_scan,unknown,ct_source,2026-12-26,21.3479495,83.6628549,Buffer | Check services and entrance before use.
+h-c19d8894-ea6c-49a4-84d3-5fd6d8825685,Krishna Vikash Multi Speciality Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.3479495,83.6628549,Buffer | Check services and entrance before use.
+h-c19d8894-ea6c-49a4-84d3-5fd6d8825685,Krishna Vikash Multi Speciality Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.3479495,83.6628549,Buffer | Check services and entrance before use.
+h-ef3e51df-c14f-4e3b-8bc1-f90cc70bb64f,Life Care Multispeciality Hospital,ct_scan,unknown,ct_source,2026-12-26,21.4943387,83.9810205,Buffer | Check services and entrance before use.
+h-ef3e51df-c14f-4e3b-8bc1-f90cc70bb64f,Life Care Multispeciality Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.4943387,83.9810205,Buffer | Check services and entrance before use.
+h-ef3e51df-c14f-4e3b-8bc1-f90cc70bb64f,Life Care Multispeciality Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.4943387,83.9810205,Buffer | Check services and entrance before use.
+h-78923f98-90e7-4b02-9ca5-7ec7e1ffd489,Lifeline Hospital,ct_scan,unknown,ct_source,2026-12-26,22.224729,84.8250879,District | Check services and entrance before use.
+h-78923f98-90e7-4b02-9ca5-7ec7e1ffd489,Lifeline Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.224729,84.8250879,District | Check services and entrance before use.
+h-78923f98-90e7-4b02-9ca5-7ec7e1ffd489,Lifeline Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.224729,84.8250879,District | Check services and entrance before use.
+h-f59c11d7-4392-4b1d-812a-af9747c9b553,Mahatma Gandhi Hospital,ct_scan,unknown,ct_source,2026-12-26,21.89626,83.39395,Buffer | Check services and entrance before use.
+h-f59c11d7-4392-4b1d-812a-af9747c9b553,Mahatma Gandhi Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.89626,83.39395,Buffer | Check services and entrance before use.
+h-f59c11d7-4392-4b1d-812a-af9747c9b553,Mahatma Gandhi Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.89626,83.39395,Buffer | Check services and entrance before use.
+h-b4622941-700e-4db8-96a9-8afc5e85dd24,Mousumi Memorial Hospital,ct_scan,unknown,ct_source,2026-12-26,21.8812641,84.0279437,Buffer | Check services and entrance before use.
+h-b4622941-700e-4db8-96a9-8afc5e85dd24,Mousumi Memorial Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.8812641,84.0279437,Buffer | Check services and entrance before use.
+h-b4622941-700e-4db8-96a9-8afc5e85dd24,Mousumi Memorial Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.8812641,84.0279437,Buffer | Check services and entrance before use.
+h-79a1812a-5464-4680-a631-7819a210744b,Municipalty Hospital,ct_scan,unknown,ct_source,2026-12-26,22.2339268,84.8418467,District | Check services and entrance before use.
+h-79a1812a-5464-4680-a631-7819a210744b,Municipalty Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.2339268,84.8418467,District | Check services and entrance before use.
+h-79a1812a-5464-4680-a631-7819a210744b,Municipalty Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.2339268,84.8418467,District | Check services and entrance before use.
+h-eaa03da6-39ed-4ccf-a026-e69e6c068ce4,Panposh Government Hospital,ct_scan,unknown,ct_source,2026-12-26,22.2295356,84.8044405,District | Check services and entrance before use.
+h-eaa03da6-39ed-4ccf-a026-e69e6c068ce4,Panposh Government Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.2295356,84.8044405,District | Check services and entrance before use.
+h-eaa03da6-39ed-4ccf-a026-e69e6c068ce4,Panposh Government Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.2295356,84.8044405,District | Check services and entrance before use.
+h-d8685788-14c4-4451-addd-705ddff7cf94,Purohit General Hospital,ct_scan,unknown,ct_source,2026-12-26,21.35045,83.625,Buffer | Check services and entrance before use.
+h-d8685788-14c4-4451-addd-705ddff7cf94,Purohit General Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.35045,83.625,Buffer | Check services and entrance before use.
+h-d8685788-14c4-4451-addd-705ddff7cf94,Purohit General Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.35045,83.625,Buffer | Check services and entrance before use.
+h-2ed16f74-2c15-43e5-8237-ca80e1c52a16,Railway Hospital,ct_scan,unknown,ct_source,2026-12-26,22.2280566,84.9281588,District | Check services and entrance before use.
+h-2ed16f74-2c15-43e5-8237-ca80e1c52a16,Railway Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.2280566,84.9281588,District | Check services and entrance before use.
+h-2ed16f74-2c15-43e5-8237-ca80e1c52a16,Railway Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.2280566,84.9281588,District | Check services and entrance before use.
+h-a4f15223-7e91-4ffc-a6e2-7342d2d53e26,"Raj hospital, Simdega",ct_scan,unknown,ct_source,2026-12-26,22.6196522,84.501785,Buffer | Check services and entrance before use.
+h-a4f15223-7e91-4ffc-a6e2-7342d2d53e26,"Raj hospital, Simdega",emergency_24x7,unknown,emergency_source,2026-12-26,22.6196522,84.501785,Buffer | Check services and entrance before use.
+h-a4f15223-7e91-4ffc-a6e2-7342d2d53e26,"Raj hospital, Simdega",neurosurgeon,unknown,neuro_source,2026-12-26,22.6196522,84.501785,Buffer | Check services and entrance before use.
+h-7b25f698-8d2d-4309-be36-41620c8a7f96,Rajgangpur Govt Hospital,ct_scan,unknown,ct_source,2026-12-26,22.1890662,84.586788,District | Check services and entrance before use.
+h-7b25f698-8d2d-4309-be36-41620c8a7f96,Rajgangpur Govt Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.1890662,84.586788,District | Check services and entrance before use.
+h-7b25f698-8d2d-4309-be36-41620c8a7f96,Rajgangpur Govt Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.1890662,84.586788,District | Check services and entrance before use.
+h-3e1a734f-bc9b-4d50-ba18-ca59bc25f635,Rourkela Government Hospital,ct_scan,unknown,ct_source,2026-12-26,22.2253544,84.8285155,District | Historic CT absence conflicts with later NHM programme records. Check current service.
+h-3e1a734f-bc9b-4d50-ba18-ca59bc25f635,Rourkela Government Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.2253544,84.8285155,District | Historic CT absence conflicts with later NHM programme records. Check current service.
+h-3e1a734f-bc9b-4d50-ba18-ca59bc25f635,Rourkela Government Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.2253544,84.8285155,District | Historic CT absence conflicts with later NHM programme records. Check current service.
+h-3085a51f-4f12-4c93-9beb-3937730543fb,Sadar Hospital,ct_scan,unknown,ct_source,2026-12-26,22.6156685,84.5031494,Buffer | Check services and entrance before use.
+h-3085a51f-4f12-4c93-9beb-3937730543fb,Sadar Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.6156685,84.5031494,Buffer | Check services and entrance before use.
+h-3085a51f-4f12-4c93-9beb-3937730543fb,Sadar Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.6156685,84.5031494,Buffer | Check services and entrance before use.
+h-b6820648-18b8-429b-b7fe-ad9991dc3d93,Samaleswari Hospital,ct_scan,unknown,ct_source,2026-12-26,22.1271313,84.0476845,District | Check services and entrance before use.
+h-b6820648-18b8-429b-b7fe-ad9991dc3d93,Samaleswari Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.1271313,84.0476845,District | Check services and entrance before use.
+h-b6820648-18b8-429b-b7fe-ad9991dc3d93,Samaleswari Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.1271313,84.0476845,District | Check services and entrance before use.
+h-2600b9d1-deea-4262-b631-ef8a757b0c8e,Shantilata hospital and research center,ct_scan,unknown,ct_source,2026-12-26,22.1214903,84.0438239,District | Check services and entrance before use.
+h-2600b9d1-deea-4262-b631-ef8a757b0c8e,Shantilata hospital and research center,emergency_24x7,unknown,emergency_source,2026-12-26,22.1214903,84.0438239,District | Check services and entrance before use.
+h-2600b9d1-deea-4262-b631-ef8a757b0c8e,Shantilata hospital and research center,neurosurgeon,unknown,neuro_source,2026-12-26,22.1214903,84.0438239,District | Check services and entrance before use.
+h-635ee6c3-622e-4022-8f83-a1ac6d31c23a,Shri Balaji Metro Hospital,ct_scan,unknown,ct_source,2026-12-26,21.89006,83.41461,Buffer | Check services and entrance before use.
+h-635ee6c3-622e-4022-8f83-a1ac6d31c23a,Shri Balaji Metro Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.89006,83.41461,Buffer | Check services and entrance before use.
+h-635ee6c3-622e-4022-8f83-a1ac6d31c23a,Shri Balaji Metro Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.89006,83.41461,Buffer | Check services and entrance before use.
+h-8f34d4f0-dbff-4f22-b994-3b15b71e0744,Shri Janak Hospital,ct_scan,unknown,ct_source,2026-12-26,21.8982073,83.3717245,Buffer | Check services and entrance before use.
+h-8f34d4f0-dbff-4f22-b994-3b15b71e0744,Shri Janak Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.8982073,83.3717245,Buffer | Check services and entrance before use.
+h-8f34d4f0-dbff-4f22-b994-3b15b71e0744,Shri Janak Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.8982073,83.3717245,Buffer | Check services and entrance before use.
+h-1f31f6c6-63a2-4e7e-b4e7-2d2f046c84a1,St. Mary's Hospital,ct_scan,unknown,ct_source,2026-12-26,21.8727198,84.0150147,Buffer | Check services and entrance before use.
+h-1f31f6c6-63a2-4e7e-b4e7-2d2f046c84a1,St. Mary's Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.8727198,84.0150147,Buffer | Check services and entrance before use.
+h-1f31f6c6-63a2-4e7e-b4e7-2d2f046c84a1,St. Mary's Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.8727198,84.0150147,Buffer | Check services and entrance before use.
+h-d4cadfe8-fd33-4893-9019-eb10f5be5589,Sub Divisional Hospital Kuchinda,ct_scan,unknown,ct_source,2026-12-26,21.7463401,84.3510722,Buffer | Check services and entrance before use.
+h-d4cadfe8-fd33-4893-9019-eb10f5be5589,Sub Divisional Hospital Kuchinda,emergency_24x7,unknown,emergency_source,2026-12-26,21.7463401,84.3510722,Buffer | Check services and entrance before use.
+h-d4cadfe8-fd33-4893-9019-eb10f5be5589,Sub Divisional Hospital Kuchinda,neurosurgeon,unknown,neuro_source,2026-12-26,21.7463401,84.3510722,Buffer | Check services and entrance before use.
+h-b4da7f47-c4b5-49d7-a0c9-6c669423aab0,Subhash Bose hospital,ct_scan,unknown,ct_source,2026-12-26,22.21186,84.59243,District | Check services and entrance before use.
+h-b4da7f47-c4b5-49d7-a0c9-6c669423aab0,Subhash Bose hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.21186,84.59243,District | Check services and entrance before use.
+h-b4da7f47-c4b5-49d7-a0c9-6c669423aab0,Subhash Bose hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.21186,84.59243,District | Check services and entrance before use.
+h-75907c0d-b3fb-4ece-83c0-52c603fdea2a,Tata Steel Hospital Noamundi,ct_scan,unknown,ct_source,2026-12-26,22.147092,85.493932,Buffer | Check services and entrance before use.
+h-75907c0d-b3fb-4ece-83c0-52c603fdea2a,Tata Steel Hospital Noamundi,emergency_24x7,unknown,emergency_source,2026-12-26,22.147092,85.493932,Buffer | Check services and entrance before use.
+h-75907c0d-b3fb-4ece-83c0-52c603fdea2a,Tata Steel Hospital Noamundi,neurosurgeon,unknown,neuro_source,2026-12-26,22.147092,85.493932,Buffer | Check services and entrance before use.
+h-18d07187-f67a-4ee7-a026-0286df3ef1cc,Upper Balijodi ESI Hospital,ct_scan,unknown,ct_source,2026-12-26,22.185286,84.865705,District | Check services and entrance before use.
+h-18d07187-f67a-4ee7-a026-0286df3ef1cc,Upper Balijodi ESI Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.185286,84.865705,District | Check services and entrance before use.
+h-18d07187-f67a-4ee7-a026-0286df3ef1cc,Upper Balijodi ESI Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.185286,84.865705,District | Check services and entrance before use.
+h-949ade90-0b15-4dd8-a83f-cfbdf0c89372,"V.S.S Medical College and Hospital, Burla",ct_scan,unknown,ct_source,2026-12-26,21.4825831,83.9054509,Buffer | VIMSAR Burla. Check current duty roster and CT status.
+h-949ade90-0b15-4dd8-a83f-cfbdf0c89372,"V.S.S Medical College and Hospital, Burla",emergency_24x7,unknown,emergency_source,2026-12-26,21.4825831,83.9054509,Buffer | VIMSAR Burla. Check current duty roster and CT status.
+h-949ade90-0b15-4dd8-a83f-cfbdf0c89372,"V.S.S Medical College and Hospital, Burla",neurosurgeon,unknown,neuro_source,2026-12-26,21.4825831,83.9054509,Buffer | VIMSAR Burla. Check current duty roster and CT status.
+h-0480e142-79fc-4ba5-b1ad-64faf1cb7382,Vedanta Apollo Hospital,ct_scan,unknown,ct_source,2026-12-26,21.8203202,84.0267788,Buffer | Check services and entrance before use.
+h-0480e142-79fc-4ba5-b1ad-64faf1cb7382,Vedanta Apollo Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,21.8203202,84.0267788,Buffer | Check services and entrance before use.
+h-0480e142-79fc-4ba5-b1ad-64faf1cb7382,Vedanta Apollo Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,21.8203202,84.0267788,Buffer | Check services and entrance before use.
+h-2d9d3e06-112f-43fe-883b-2c340eb1253c,Vesaj Patel Hospital,ct_scan,unknown,ct_source,2026-12-26,22.2265267,84.8214464,District | Check services and entrance before use.
+h-2d9d3e06-112f-43fe-883b-2c340eb1253c,Vesaj Patel Hospital,emergency_24x7,unknown,emergency_source,2026-12-26,22.2265267,84.8214464,District | Check services and entrance before use.
+h-2d9d3e06-112f-43fe-883b-2c340eb1253c,Vesaj Patel Hospital,neurosurgeon,unknown,neuro_source,2026-12-26,22.2265267,84.8214464,District | Check services and entrance before use.
