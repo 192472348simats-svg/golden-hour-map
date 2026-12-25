@@ -1,0 +1,18 @@
+id,name,lat,lon,base_status,source,source_date
+base-1744,CHC S Bolanga,21.71246,84.80283,assumed,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2026-12-26
+base-1766,CHC Gurundia,21.84756,84.77959,assumed,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2026-12-26
+base-1773,CHC Lahunipara,21.88821,84.94182,assumed,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2026-12-26
+base-1778,CHC Koida,21.90701,85.24507,assumed,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2026-12-26
+base-1784,CHC Hemgir,21.94568,83.70394,assumed,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2026-12-26
+base-1786,CHC Mangaspur,21.95171,83.99009,assumed,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2026-12-26
+base-1796,CHC Majhapada,22.02141,84.19533,assumed,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2026-12-26
+base-1802,CHC Sargipalli,22.05872,83.92174,assumed,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2026-12-26
+base-1813,CHC Birkera,22.12169,84.79996,assumed,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2026-12-26
+base-1820,CHC Baragaon,22.16197,84.30333,assumed,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2026-12-26
+base-1831,CHC Kutra,22.23306,84.45321,assumed,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2026-12-26
+base-1832,CHC Laing,22.23823,84.64184,assumed,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2026-12-26
+base-1836,CHC Bisra,22.25382,85.01785,assumed,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2026-12-26
+base-1840,CHC Kuarmunda,22.2843,84.77355,assumed,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2026-12-26
+base-1842,CHC Subdega,22.28766,84.10127,assumed,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2026-12-26
+base-1843,CHC Kinjirkela,22.28788,83.9458,assumed,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2026-12-26
+base-1863,CHC Hatibari,22.38982,84.84171,assumed,https://github.com/yashveeeeeeer/india-geodata/releases/download/healthcare%2Ffacilities/INDIA_HEALTH_FACILITIES_NIC.geojson,2026-12-26

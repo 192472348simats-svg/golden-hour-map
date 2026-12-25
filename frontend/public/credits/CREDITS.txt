@@ -1,0 +1,15 @@
+Overture Maps Foundation Places, release 2026-11-18.0.
+https://docs.overturemaps.org/attribution/#places
+CDLA Permissive 2.0 applies to data from Meta, Microsoft, PinMeTo, Krick,
+RenderSEO, DAC, BrightQuery, Birdeye, Uberall, OpenTravel Alliance and Overture.
+AllThePlaces data is available under CC0 1.0.
+Foursquare data copyright 2024 Foursquare Labs, Inc. All rights reserved.
+Overture transformed the data to the Overture schema on 2026-03-18.
+See terms/NOTICE.txt and terms/apache.txt for the Foursquare notice and Apache 2.0.
+Source notice https://opensource.foursquare.com/places-notice-txt/
+
+India Geodata filtered points to the India outline, selected fields, flattened
+source and licence arrays, added spatial state codes and generated new formats.
+Credit DataMeet Maps (SOI variant, CC BY 4.0) and Local Government Directory
+(state reference). Files may include duplicates and inactive locations.
+Confidence refers to evidence for existence. It does not establish opening status.
