@@ -1,18 +1,20 @@
 # Golden Hour Map
 
-**Sundargarh, Odisha** · Road Safety Hackathon 2027 · Emergency Care that Saves Crash Victims
+**Sundargarh, Odisha** · IIT Madras Road Safety Hackathon 2027 · Emergency Care that Saves Crash Victims
 
-Where would one extra ambulance or a hospital upgrade put more road within an hour of head injury care? Golden Hour Map lets district planners compare both options across **767.47 carriageway km** in Sundargarh. The aim is fewer road deaths.
+Golden Hour Map estimates how long it takes a crash victim to reach care in Sundargarh, Odisha. District planners can compare two changes across **767.47 carriageway km** — adding an ambulance or upgrading a hospital to provide head injury care.
 
-[**Pitch deck** · PPTX](docs/presentations/Golden-Hour-Map-Pitch.pptx) &nbsp;·&nbsp; [**Idea description** · PPTX](docs/presentations/Golden-Hour-Map-Idea.pptx) &nbsp;·&nbsp; [Run locally](#run-locally) &nbsp;·&nbsp; [Results](#pilot-results) &nbsp;·&nbsp; [Sources](SOURCES.md) &nbsp;·&nbsp; [Limitations](LIMITATIONS.md)
+[**Watch the demo on YouTube**](https://www.youtube.com/watch?v=nNHbt0lQmUs) &nbsp; · &nbsp; [Download video (MP4)](https://github.com/192472348simats-svg/golden-hour-map/raw/refs/heads/main/docs/demo/golden-hour-map-demo.mp4) &nbsp; · &nbsp; [Pitch deck (PPTX)](https://github.com/192472348simats-svg/golden-hour-map/raw/refs/heads/main/docs/presentations/GoldenHourMap_Pitch_IITMadras2027.pptx) &nbsp; · &nbsp; [Idea presentation (PPTX)](https://github.com/192472348simats-svg/golden-hour-map/raw/refs/heads/main/docs/presentations/GoldenHourMap_Idea_IITMadras2027.pptx)
 
-![Golden Hour Map showing the Sundargarh hospital and CHC scenario, with dashed red carriageways beyond 60 minutes](dashboard.png)
+[![Watch the Golden Hour Map demo on YouTube. The dashboard shows 287.7 carriageway km beyond an hour in the hospital or CHC scenario.](dashboard.png)](https://www.youtube.com/watch?v=nNHbt0lQmUs)
 
-*The opening view shows modelled time to a hospital or community health centre (CHC). Red dashes mark journeys over an hour. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [Map credits](frontend/public/credits.txt)*
+*Dashed red roads mark estimated journeys over an hour. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [Map credits](frontend/public/credits.txt)*
+
+[Walkthrough](#try-the-demo) · [Pilot results](#pilot-results) · [How it works](#how-it-works) · [Run locally](#run-locally) · [Sources](SOURCES.md) · [Limitations](LIMITATIONS.md) · [Validation](STEP_5.md)
 
 ## Why Sundargarh
 
-Sundargarh recorded [1,515 road deaths in 2,662 crashes during 2023–2025](https://www.thehansindia.com/odisha/odisha-sees-rise-in-road-accident-deaths-despite-safety-measures-1146230), the highest district road death toll in Odisha over that period. Those figures cannot tell us how many deaths involved delays in care.
+The aim is fewer road deaths. Sundargarh recorded [1,515 road deaths in 2,662 crashes during 2023–2025](https://www.thehansindia.com/odisha/odisha-sees-rise-in-road-accident-deaths-despite-safety-measures-1146230), the highest district road death toll in Odisha over that period. Those figures cannot tell us how many deaths involved delays in care.
 
 A nearby facility may be able to receive a patient who still needs a transfer. The map helps the District Road Safety Committee, health officials and ambulance planners identify stretches where the choice of destination makes a large difference.
 
@@ -20,58 +22,9 @@ A nearby facility may be able to receive a patient who still needs a transfer. T
 
 ## Try the demo
 
-1. **Hospital or CHC** — Select a road stretch to see the time spent on dispatch, the drive to the crash, care at the scene and the drive to a facility.
-2. **Head injury care** — Select the same stretch. Compare the journey to a hospital with published evidence of 24-hour emergency care, a CT scanner and a neurosurgeon. Toggle *Include unverified* to see how missing records affect the result.
-3. **Fix the gap** — Compare one additional ambulance with one hypothetical hospital upgrade. Use *Before* and *After* to see which stretches move within 60 minutes.
-
-For example, on a 500 m stretch of NH143 near Bonai (sample 45), the model estimates **43.4 minutes** to Bonai Hospital and **97.3 minutes** to Jaiprakash Hospital and Research Center under the documented care rule. Both journeys start with the same assumed ambulance at CHC Lahunipara. These are two alternative journeys from the same location.
-
-## Run locally
-
-Use Windows PowerShell, Python 3.12 (64-bit) and Node.js 22.20 with npm. Start in the repository root. A normal demo uses the processed data and local map included in this repository. Only installation requires internet access.
-
-### First-time setup
-
-~~~powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Set-Location frontend
-npm.cmd ci
-npm.cmd run build
-Set-Location ..
-~~~
-
-### Backend in terminal 1
-
-~~~powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
-~~~
-
-Once the frontend is built, FastAPI serves both the [dashboard](http://127.0.0.1:8000/) and [API documentation](http://127.0.0.1:8000/docs). For a demo, this one process is enough.
-
-### Frontend development in terminal 2
-
-Open a second PowerShell window at the repository root.
-
-~~~powershell
-Set-Location frontend
-npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
-~~~
-
-Open the [development dashboard](http://127.0.0.1:5173/). Vite forwards `/api` requests to port 8000. Stop either server with `Ctrl+C`.
-
-<details>
-<summary>Port 8000 is busy or Windows reports WinError 10013</summary>
-
-If the [API metadata](http://127.0.0.1:8000/api/meta) already shows this pilot, reuse the running backend. Otherwise, after building the frontend, choose a free port for the combined demo.
-
-~~~powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8010
-~~~
-
-Open [the combined demo on 8010](http://127.0.0.1:8010/). The development proxy and browser tests still expect port 8000.
-
-</details>
+1. **Hospital or CHC** — Click **Beyond** in the left panel to see a sample journey to a hospital or community health centre (CHC). On State Highway 10, the model estimates 32.1 minutes to reach the crash and 8.9 minutes to reach the hospital from there. Dispatch and time on scene bring the total to **61 minutes**.
+2. **Head injury care** — Close the travel-time panel and choose **Check head injury care**. Compare the journey to a hospital with published evidence of 24-hour emergency care, a CT scanner and a neurosurgeon. Toggle *Include unverified* to see how missing records affect the result.
+3. **Fix the gap** — Switch off *Include unverified* and select **Compare improvements**. Select each card to model one additional ambulance or one hospital upgrade. Use *Before* and *After* to see which stretches move within 60 minutes.
 
 ## Pilot results
 
@@ -116,6 +69,56 @@ Roads come from OpenStreetMap. A [third-party GitHub mirror](SOURCES.md#faciliti
 **AI desk review, not confirmed by phone**. Published pages support 13 of 171 hospital service fields. The other 158 remain unknown. Only three hospitals meet all three documented criteria. CHCs qualify as destinations only in the first comparison and never enter the head injury scenarios. [Review the field evidence](data/service_review.csv).
 
 The proposed operator after the pilot is the district health department, reporting to the District Road Safety Committee. On an existing laptop, the estimated cost of **additional software licences is ₹0** for a local demo. Staff time, travel, field verification, vehicles and hospital upgrades still need local estimates.
+
+## Run locally
+
+Use Windows PowerShell, Python 3.12 (64-bit) and Node.js 22.20 with npm. Open PowerShell in the repository root. A normal demo uses the processed data and local map included in this repository. Only installation requires internet access.
+
+### First-time setup
+
+~~~powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Set-Location frontend
+npm.cmd ci
+npm.cmd run build
+Set-Location ..
+~~~
+
+### Backend in terminal 1
+
+~~~powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+~~~
+
+Once the frontend is built, FastAPI serves both the [dashboard](http://127.0.0.1:8000/) and [API documentation](http://127.0.0.1:8000/docs). For a demo, this one process is enough.
+
+<details>
+<summary>Optional frontend development server in terminal 2</summary>
+
+Open a second PowerShell window at the repository root.
+
+~~~powershell
+Set-Location frontend
+npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
+~~~
+
+Open the [development dashboard](http://127.0.0.1:5173/). Vite forwards `/api` requests to port 8000. Stop either server with `Ctrl+C`.
+
+</details>
+
+<details>
+<summary>Port 8000 is busy or Windows reports WinError 10013</summary>
+
+If the [API metadata](http://127.0.0.1:8000/api/meta) already shows this pilot, reuse the running backend. Otherwise, after building the frontend, choose a free port for the combined demo.
+
+~~~powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8010
+~~~
+
+Open [the combined demo on 8010](http://127.0.0.1:8010/). The development proxy and browser tests still expect port 8000.
+
+</details>
 
 ## Tests and reproducibility
 
