@@ -1,28 +1,130 @@
-# Golden Hour Map | Sundargarh pilot
-![Golden Hour Map dashboard](dashboard.png)
+# Golden Hour Map
 
-Estimate access from sampled carriageways in Sundargarh, Odisha. This planning model cannot dispatch vehicles or predict survival. See [sources and review notes](SOURCES.md), [limitations](LIMITATIONS.md) and [validation](STEP_5.md).
+**Sundargarh, Odisha** · Road Safety Hackathon 2027 · Emergency Care that Saves Crash Victims
 
-## Clean Windows setup
+Where would one extra ambulance or a hospital upgrade put more road within an hour of head injury care? Golden Hour Map lets district planners compare both options across **767.47 carriageway km** in Sundargarh. The aim is fewer road deaths.
 
-Use 64-bit Python 3.12, Node.js 22.20 with npm and PowerShell. Edge is needed for the browser tests. Begin in the project root with the supplied data/processed, data/verified, verification/osrm and frontend/public files. Dependency installation needs internet access. The built dashboard uses local data.
+[**Pitch deck** · PPTX](docs/presentations/Golden-Hour-Map-Pitch.pptx) &nbsp;·&nbsp; [**Idea description** · PPTX](docs/presentations/Golden-Hour-Map-Idea.pptx) &nbsp;·&nbsp; [Run locally](#run-locally) &nbsp;·&nbsp; [Results](#pilot-results) &nbsp;·&nbsp; [Sources](SOURCES.md) &nbsp;·&nbsp; [Limitations](LIMITATIONS.md)
+
+![Golden Hour Map showing the Sundargarh hospital and CHC scenario, with dashed red carriageways beyond 60 minutes](dashboard.png)
+
+*The opening view shows modelled time to a hospital or community health centre (CHC). Red dashes mark journeys over an hour. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [Map credits](frontend/public/credits.txt)*
+
+## Why Sundargarh
+
+Sundargarh recorded [1,515 road deaths in 2,662 crashes during 2023–2025](https://www.thehansindia.com/odisha/odisha-sees-rise-in-road-accident-deaths-despite-safety-measures-1146230), the highest district road death toll in Odisha over that period. Those figures cannot tell us how many deaths involved delays in care.
+
+A nearby facility may be able to receive a patient who still needs a transfer. The map helps the District Road Safety Committee, health officials and ambulance planners identify stretches where the choice of destination makes a large difference.
+
+> **Planning prototype.** The model uses assumed speeds and ambulance bases. It cannot dispatch ambulances, confirm live hospital availability, advise on patient care or estimate lives saved.
+
+## Try the demo
+
+1. **Hospital or CHC** — Select a road stretch to see the time spent on dispatch, the drive to the crash, care at the scene and the drive to a facility.
+2. **Head injury care** — Select the same stretch. Compare the journey to a hospital with published evidence of 24-hour emergency care, a CT scanner and a neurosurgeon. Toggle *Include unverified* to see how missing records affect the result.
+3. **Fix the gap** — Compare one additional ambulance with one hypothetical hospital upgrade. Use *Before* and *After* to see which stretches move within 60 minutes.
+
+For example, on a 500 m stretch of NH143 near Bonai (sample 45), the model estimates **43.4 minutes** to Bonai Hospital and **97.3 minutes** to Jaiprakash Hospital and Research Center under the documented care rule. Both journeys start with the same assumed ambulance at CHC Lahunipara. These are two alternative journeys from the same location.
+
+## Run locally
+
+Use Windows PowerShell, Python 3.12 (64-bit) and Node.js 22.20 with npm. Start in the repository root. A normal demo uses the processed data and local map included in this repository. Only installation requires internet access.
+
+### First-time setup
 
 ~~~powershell
 py -3.12 -m venv .venv
-$py = (Resolve-Path .\.venv\Scripts\python.exe).Path
-& $py -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 Set-Location frontend
 npm.cmd ci
 npm.cmd run build
 Set-Location ..
-& $py -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ~~~
 
-Open [the dashboard](http://127.0.0.1:8000/) or [API docs](http://127.0.0.1:8000/docs). Build before starting FastAPI. For development run `npm.cmd run dev` in frontend in another terminal. Its proxy expects port 8000. If that port is unavailable, use a free port such as 8010 for the built dashboard and open that port directly. The automated browser tests assume 8000.
+### Backend in terminal 1
 
-## Tests and offline checks
+~~~powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+~~~
 
-From the project root, with port 8000 free or already serving this build, run the following. Playwright starts its own FastAPI process if needed. For screenshots start the server above and run `node snap.mjs` inside frontend.
+Once the frontend is built, FastAPI serves both the [dashboard](http://127.0.0.1:8000/) and [API documentation](http://127.0.0.1:8000/docs). For a demo, this one process is enough.
+
+### Frontend development in terminal 2
+
+Open a second PowerShell window at the repository root.
+
+~~~powershell
+Set-Location frontend
+npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
+~~~
+
+Open the [development dashboard](http://127.0.0.1:5173/). Vite forwards `/api` requests to port 8000. Stop either server with `Ctrl+C`.
+
+<details>
+<summary>Port 8000 is busy or Windows reports WinError 10013</summary>
+
+If the [API metadata](http://127.0.0.1:8000/api/meta) already shows this pilot, reuse the running backend. Otherwise, after building the frontend, choose a free port for the combined demo.
+
+~~~powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8010
+~~~
+
+Open [the combined demo on 8010](http://127.0.0.1:8010/). The development proxy and browser tests still expect port 8000.
+
+</details>
+
+## Pilot results
+
+The model divides sampled roads into **1,970 intervals** of up to 500 m. It counts separately mapped carriageways independently. Of 767.47 carriageway km, 559.92 are modelled as one-way.
+
+**Carriageway km beyond 60 minutes** with 5 minutes for dispatch, 15 minutes at the scene and no speed reduction
+
+| Destination rule | Default speeds | Faster speeds |
+|---|---:|---:|
+| Any of 57 hospitals or 17 baseline CHCs | 287.73 | 129.01 |
+| Head injury care with all unknown hospital services assumed present | 423.17 | 219.91 |
+| Head injury care with all three services documented | 607.58 | 564.11 |
+| **Extra carriageway km beyond an hour for head injury care** | **135.43–319.85** | **90.90–435.10** |
+
+The two ranges reflect different assumptions about missing records. They use [unrounded results](verification/sensitivity.csv). Speeds in km/h for trunk, primary, secondary, tertiary and other roads are **50 / 40 / 35 / 30 / 20** by default and **65 / 55 / 45 / 40 / 30** in the faster scenario.
+
+### What to check on the ground
+
+- **Bonai Hospital** leads the hypothetical upgrades at default speeds, bringing an additional **66.76 carriageway km** within the hour. At faster speeds, Government Hospital, Sundargarh leads with **139.17 km**. Its record is separate from Government Medical College and Hospital, Sundargarh.
+- **PHC Bankibazar** leads the extra ambulance comparison at both speeds, with gains of **31.61 km** and **33.12 km** respectively. Its pin is **895.78 m** from the road node used for routing. It is one of [18 pins to check](data/processed/flagged_sites.csv).
+
+These comparisons use the documented care rule. Costs differ between interventions. Before choosing a site, verify entrances, actual ambulance locations, service hours and local journey times.
+
+## How it works
+
+**Call to arrival** = dispatch time + drive from an assumed base to the crash + time on scene + drive to an eligible destination.
+
+| Component | Responsibility |
+|---|---|
+| [Data preparation](data/prepare.py) | Match facilities to locations and record the evidence for each hospital service. |
+| [Routing pipeline](pipeline) | Build a directed road network, sample carriageways and precompute travel times for both legs. |
+| [FastAPI backend](backend/app) | Apply destination rules, combine travel times and compare interventions. |
+| [React dashboard](frontend/src) | Display the map in MapLibre GL JS, explain individual journeys and show coverage changes. |
+| [Verification](verification) | Compare routes, check every intervention and repeat the analysis at both speed profiles. |
+
+See the [routing notes](STEP_3.md), [dashboard walkthrough](STEP_4.md) and [validation report](STEP_5.md).
+
+## Data and pilot costs
+
+Roads come from OpenStreetMap. A [third-party GitHub mirror](SOURCES.md#facilities) of Overture Maps Places supplied 56 hospital locations. A mapped medical college building supplies the 57th location. District records and NIC HealthGIS informed the assumed CHC bases. See [sources, credits and review notes](SOURCES.md).
+
+**AI desk review, not confirmed by phone**. Published pages support 13 of 171 hospital service fields. The other 158 remain unknown. Only three hospitals meet all three documented criteria. CHCs qualify as destinations only in the first comparison and never enter the head injury scenarios. [Review the field evidence](data/service_review.csv).
+
+The proposed operator after the pilot is the district health department, reporting to the District Road Safety Committee. On an existing laptop, the estimated cost of **additional software licences is ₹0** for a local demo. Staff time, travel, field verification, vehicles and hospital upgrades still need local estimates.
+
+## Tests and reproducibility
+
+Across [1,053 intervention scenarios](verification/summary.json), none of 2,074,410 point comparisons increased the modelled journey time when an option was added. The model estimated longer travel times than OSRM on **all ten archived routes**. The mean difference was 9.97 minutes and the largest was 42.41 minutes. Both use map data. Local ambulance logs are needed to measure real-world error.
+
+<details>
+<summary>Run the backend tests, browser tests and offline checks</summary>
+
+Use the repository root after the first-time setup. The browser tests use Microsoft Edge and port 8000. Playwright starts the built application if needed. To capture fresh screenshots, start the backend and run `node snap.mjs` in the frontend directory.
 
 ~~~powershell
 $py = (Resolve-Path .\.venv\Scripts\python.exe).Path
@@ -34,7 +136,10 @@ npm.cmd test
 Set-Location ..
 ~~~
 
-## Getting data/raw and rebuilding
+</details>
+
+<details>
+<summary>Get the raw files and rebuild the routing data</summary>
 
 Skip this for a normal demo. Use a separate checkout and stop the API before replacing matrices. The six raw files are ignored. For the exact pilot, copy them from the original data/raw archive and compare SHA-256 with [the input ledger](data/raw-inputs.csv). Alternatively, these commands fetch the upstream files into an empty directory. Latest or mutable sources can differ. The commands stop on a mismatch to protect reviewed selections.
 
@@ -68,15 +173,10 @@ foreach ($module in @('data.extract','data.prepare','data.sample_nh','data.check
 
 Restart the API after rebuilding. See [routing details](STEP_3.md) for matrix layout. The 432 preliminary screen points are separate from the 1,970 routed intervals.
 
-## Sensitivity
+</details>
 
-All results below are **carriageway km beyond 60 minutes** out of 767.47. Separately mapped sides count separately. 559.92 carriageway km are modelled as one-way. Assume 5 minutes for the call and dispatch, 15 on scene and no speed reduction. Speeds are in km/h for trunk, primary, secondary, tertiary and other roads in that order.
+## Project author
 
-| Speeds | Any hospital or baseline CHC | Capable, documented | Capable, unknowns present | Extra beyond versus any |
-|---|---:|---:|---:|---:|
-| 50/40/35/30/20 | 287.73 | 607.58 | 423.17 | 135.43–319.85 |
-| 65/55/45/40/30 | 129.01 | 564.11 | 219.91 | 90.90–435.10 |
+**B. Vani** · Third-year B.Tech student, Saveetha School of Engineering
 
-The ranges compare matched speed profiles using unrounded values. They describe scenarios, not statistical confidence intervals. Any includes 57 hospitals and 17 baseline CHCs. Capable includes 3 hospitals with published evidence for all three fields, or 57 if all unknown fields count as present. Neither capable case admits CHCs. The [six computations and leading interventions](verification/sensitivity.csv) retain full precision.
-
-With documented services, PHC Bankibazar leads the ambulance comparison at both speeds (+31.61 and +33.12 carriageway km). Check its 895.78 m road offset first. The leading hypothetical upgrade changes from Bonai Hospital (+66.76) to Government Hospital, Sundargarh (+139.17). The latter is a different record from the medical college. Check the facility identities and travel speeds before choosing a site. The optimistic case has no eligible hospital upgrades.
+Project work includes the Python routing model, FastAPI service, React map, facility evidence review and scenario testing. The [written idea submission](IDEA_SUBMISSION.md) describes the proposed pilot and its evaluation.
